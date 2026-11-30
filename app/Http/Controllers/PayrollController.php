@@ -743,6 +743,74 @@ class PayrollController extends Controller
             return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
         }
     }
+
+    /**
+     * Bulk delete khusus payroll pending (is_released = 0) yang dicentang saja
+     */
+    public function bulkDelete(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'ids'   => 'required|array|min:1',
+            'ids.*' => 'required|integer|exists:payrolls,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pilih minimal 1 data payroll pending yang valid untuk dihapus',
+                'errors'  => $validator->errors(),
+            ], 422);
+        }
+
+        DB::beginTransaction();
+
+        try {
+            $ids = array_values(array_unique(array_map('intval', $request->ids)));
+            $companyIds = $this->getAssignedCompanyIds();
+
+            // Safety guard berlapis: hanya ID terpilih, hanya pending (is_released = 0), hanya company akses user
+            $payrolls = Payroll::whereIn('id', $ids)
+                ->where('is_released', 0)
+                ->whereIn('company_id', $companyIds)
+                ->lockForUpdate()
+                ->get();
+
+            if ($payrolls->isEmpty()) {
+                DB::rollBack();
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Tidak ada payroll pending yang bisa dihapus (data mungkin sudah dirilis atau di luar akses Anda)',
+                ], 403);
+            }
+
+            $deletedIds = $payrolls->pluck('id')->all();
+            $deletedCount = Payroll::whereIn('id', $deletedIds)
+                ->where('is_released', 0)
+                ->delete();
+
+            DB::commit();
+
+            Log::info('Bulk delete pending payrolls', [
+                'user_id'       => auth()->id(),
+                'requested_ids' => $ids,
+                'deleted_ids'   => $deletedIds,
+                'deleted_count' => $deletedCount,
+            ]);
+
+            return response()->json([
+                'success'       => true,
+                'message'       => "{$deletedCount} payroll pending berhasil dihapus",
+                'deleted_count' => $deletedCount,
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Error bulk deleting payrolls', ['error' => $e->getMessage()]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghapus payroll: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
     
     public function summary($periode)
     {

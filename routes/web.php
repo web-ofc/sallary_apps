@@ -186,6 +186,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/payrolls/release', [PayrollController::class, 'releaseData'])
         ->name('payrolls.release');
 
+    // Bulk delete khusus payroll pending (terpilih saja)
+    Route::post('/payrolls/bulk-delete', [PayrollController::class, 'bulkDelete'])
+        ->name('payrolls.bulk-delete');
+
     // Summary route
     Route::get('/payrolls/summary/{periode}', [PayrollController::class, 'summary'])
         ->name('payrolls.summary');

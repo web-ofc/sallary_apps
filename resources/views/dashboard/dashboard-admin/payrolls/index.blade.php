@@ -294,6 +294,31 @@
         </div>
     </div>
 </div>
+
+<!-- Modal: Bulk Delete Pending Confirm -->
+<div class="modal fade" id="modalBulkDeleteConfirm" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger">
+                <h5 class="modal-title text-white"><i class="ki-outline ki-trash fs-2 me-2"></i>Konfirmasi Hapus Payroll Terpilih</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger d-flex align-items-center mb-4">
+                    <i class="ki-outline ki-information-5 fs-2x text-danger me-3"></i>
+                    <div><strong>Peringatan!</strong><br>Hanya payroll <strong>Pending</strong> yang dicentang yang akan dihapus. Data yang tidak dicentang dan data yang sudah Released tetap aman.</div>
+                </div>
+                <p class="fs-6 mb-0">Anda yakin ingin menghapus <strong><span id="bulkDeleteCountText">0</span> payroll pending</strong> yang dipilih?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-danger" id="btnConfirmBulkDelete">
+                    <i class="ki-outline ki-trash fs-2"></i> Ya, Hapus Terpilih
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -306,6 +331,7 @@ window.PAYROLL_CONFIG = {
         released:     '{{ route("payrollsdatatablereleased") }}',
         releasedSlip: '{{ route("payrollsdatatablereleasedslip") }}',
         release:      '{{ route("payrolls.release") }}',
+        bulkDelete:   '{{ route("payrolls.bulk-delete") }}',
         destroy:      '{{ route("payrolls.destroy", ":id") }}',
         statistics:   '{{ route("payrolls.statistics") }}',
         export:       '{{ route("payrolls.export") }}',

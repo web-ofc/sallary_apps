@@ -395,6 +395,10 @@ $(document).ready(function () {
                 2,
             ),
         );
+        tablePending.on("draw", function () {
+            $("#checkAllPending").prop("checked", false);
+            updateSelectedIds();
+        });
     }
 
     if ($("#payrollTableReleased").length) {
@@ -551,7 +555,9 @@ $("#toggleWithoutslip_releasedslip").on("change", function () {
             })
             .get();
         $("#selectedCount").text(selectedIds.length);
+        $("#selectedDeleteCount").text(selectedIds.length);
         $("#btnReleaseSelected").toggle(selectedIds.length > 0);
+        $("#btnDeleteSelected").toggle(selectedIds.length > 0);
         $("#checkAllPending").prop(
             "checked",
             $(".row-checkbox").length > 0 &&
@@ -842,6 +848,56 @@ $("#toggleWithoutslip_releasedslip").on("change", function () {
                     '<i class="ki-outline ki-trash fs-2"></i> Ya, Hapus Sekarang',
                 );
                 deletePayrollId = null;
+            },
+        });
+    });
+
+    // ========================================
+    // BULK DELETE — PENDING ONLY (TERPILIH SAJA)
+    // ========================================
+    $("#btnDeleteSelected").on("click", function () {
+        updateSelectedIds();
+        if (selectedIds.length === 0) {
+            showToast("Pilih minimal 1 payroll pending untuk dihapus", "warning");
+            return;
+        }
+        $("#bulkDeleteCountText").text(selectedIds.length);
+        $("#modalBulkDeleteConfirm").modal("show");
+    });
+
+    $("#btnConfirmBulkDelete").on("click", function () {
+        updateSelectedIds();
+        if (selectedIds.length === 0) return;
+
+        const btn = $(this);
+        btn.prop("disabled", true).html(
+            '<span class="spinner-border spinner-border-sm me-2"></span>Menghapus...',
+        );
+
+        $.ajax({
+            url: CONFIG.routes.bulkDelete,
+            method: "POST",
+            headers: { "X-CSRF-TOKEN": CONFIG.csrf },
+            data: { ids: selectedIds },
+            success: function (res) {
+                $("#modalBulkDeleteConfirm").modal("hide");
+                showToast(res.message, "success");
+                selectedIds = [];
+                $("#checkAllPending").prop("checked", false);
+                updateSelectedIds();
+                if (tablePending) tablePending.ajax.reload();
+                updateStatistics();
+            },
+            error: function (xhr) {
+                showToast(
+                    xhr.responseJSON?.message || "Gagal menghapus payroll terpilih",
+                    "error",
+                );
+            },
+            complete: function () {
+                btn.prop("disabled", false).html(
+                    '<i class="ki-outline ki-trash fs-2"></i> Ya, Hapus Terpilih',
+                );
             },
         });
     });

@@ -23,6 +23,10 @@
         <button type="button" class="btn btn-sm btn-light-success" id="btnExportPending">
             <i class="ki-outline ki-file-down fs-3"></i> Export Pending
         </button>
+        <button type="button" class="btn btn-danger" id="btnDeleteSelected" style="display:none">
+            <i class="ki-outline ki-trash fs-2"></i>
+            Hapus Terpilih (<span id="selectedDeleteCount">0</span>)
+        </button>
        @auth
             @if(auth()->user()->id === 1)
                 <button type="button" class="btn btn-success" id="btnReleaseSelected" style="display:none">
