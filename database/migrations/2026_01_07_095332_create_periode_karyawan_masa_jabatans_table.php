@@ -73,7 +73,8 @@ return new class extends Migration
 
                     SUM(CASE WHEN pc.salary_type = 'nett' THEN (COALESCE(pc.bpjs_tk_jht_2_percent, 0) + COALESCE(pc.bpjs_tk_jp_1_percent, 0) + COALESCE(pc.bpjs_kes_1_percent, 0)) ELSE 0 END) + 
                     SUM(COALESCE(pc.bpjs_tk_jkk_0_24_percent, 0) + COALESCE(pc.bpjs_tk_jkm_0_3_percent, 0) + COALESCE(pc.bpjs_kes_4_percent, 0)) +
-                    SUM(COALESCE(pc.yearly_bonus, 0) + COALESCE(pc.thr, 0) + COALESCE(pc.other, 0) + COALESCE(pc.glh, 0) + COALESCE(pc.lm, 0) + COALESCE(pc.lainnya, 0))
+                    SUM(COALESCE(pc.yearly_bonus, 0) + COALESCE(pc.thr, 0) + COALESCE(pc.other, 0) + COALESCE(pc.glh, 0) + COALESCE(pc.lm, 0) + COALESCE(pc.lainnya, 0)) +
+                    SUM(CASE WHEN pc.periode >= '2026-11' THEN COALESCE(pc.ca_kehadiran, 0) ELSE 0 END)
                 ) as total_bruto,
 
                 COUNT(pc.id) as masa_jabatan,
@@ -107,7 +108,8 @@ return new class extends Migration
 
                             SUM(CASE WHEN pc.salary_type = 'nett' THEN (COALESCE(pc.bpjs_tk_jht_2_percent, 0) + COALESCE(pc.bpjs_tk_jp_1_percent, 0) + COALESCE(pc.bpjs_kes_1_percent, 0)) ELSE 0 END) + 
                             SUM(COALESCE(pc.bpjs_tk_jkk_0_24_percent, 0) + COALESCE(pc.bpjs_tk_jkm_0_3_percent, 0) + COALESCE(pc.bpjs_kes_4_percent, 0)) +
-                            SUM(COALESCE(pc.yearly_bonus, 0) + COALESCE(pc.thr, 0) + COALESCE(pc.other, 0) + COALESCE(pc.glh, 0) + COALESCE(pc.lm, 0) + COALESCE(pc.lainnya, 0))
+                            SUM(COALESCE(pc.yearly_bonus, 0) + COALESCE(pc.thr, 0) + COALESCE(pc.other, 0) + COALESCE(pc.glh, 0) + COALESCE(pc.lm, 0) + COALESCE(pc.lainnya, 0)) +
+                            SUM(CASE WHEN pc.periode >= '2026-11' THEN COALESCE(pc.ca_kehadiran, 0) ELSE 0 END)
                         ) / COUNT(pc.id),
                         10000000
                     ) * 0.05 * COUNT(pc.id)
@@ -147,7 +149,8 @@ return new class extends Migration
 
                                 SUM(CASE WHEN pc.salary_type = 'nett' THEN (COALESCE(pc.bpjs_tk_jht_2_percent, 0) + COALESCE(pc.bpjs_tk_jp_1_percent, 0) + COALESCE(pc.bpjs_kes_1_percent, 0)) ELSE 0 END) + 
                                 SUM(COALESCE(pc.bpjs_tk_jkk_0_24_percent, 0) + COALESCE(pc.bpjs_tk_jkm_0_3_percent, 0) + COALESCE(pc.bpjs_kes_4_percent, 0)) +
-                                SUM(COALESCE(pc.yearly_bonus, 0) + COALESCE(pc.thr, 0) + COALESCE(pc.other, 0) + COALESCE(pc.glh, 0) + COALESCE(pc.lm, 0) + COALESCE(pc.lainnya, 0))
+                                SUM(COALESCE(pc.yearly_bonus, 0) + COALESCE(pc.thr, 0) + COALESCE(pc.other, 0) + COALESCE(pc.glh, 0) + COALESCE(pc.lm, 0) + COALESCE(pc.lainnya, 0)) +
+                                SUM(CASE WHEN pc.periode >= '2026-11' THEN COALESCE(pc.ca_kehadiran, 0) ELSE 0 END)
                             ) - 
                             ROUND(
                                 LEAST(
@@ -177,7 +180,8 @@ return new class extends Migration
 
                                         SUM(CASE WHEN pc.salary_type = 'nett' THEN (COALESCE(pc.bpjs_tk_jht_2_percent, 0) + COALESCE(pc.bpjs_tk_jp_1_percent, 0) + COALESCE(pc.bpjs_kes_1_percent, 0)) ELSE 0 END) + 
                                         SUM(COALESCE(pc.bpjs_tk_jkk_0_24_percent, 0) + COALESCE(pc.bpjs_tk_jkm_0_3_percent, 0) + COALESCE(pc.bpjs_kes_4_percent, 0)) +
-                                        SUM(COALESCE(pc.yearly_bonus, 0) + COALESCE(pc.thr, 0) + COALESCE(pc.other, 0) + COALESCE(pc.glh, 0) + COALESCE(pc.lm, 0) + COALESCE(pc.lainnya, 0))
+                                        SUM(COALESCE(pc.yearly_bonus, 0) + COALESCE(pc.thr, 0) + COALESCE(pc.other, 0) + COALESCE(pc.glh, 0) + COALESCE(pc.lm, 0) + COALESCE(pc.lainnya, 0)) +
+                                        SUM(CASE WHEN pc.periode >= '2026-11' THEN COALESCE(pc.ca_kehadiran, 0) ELSE 0 END)
                                     ) / COUNT(pc.id),
                                     10000000
                                 ) * 0.05 * COUNT(pc.id)

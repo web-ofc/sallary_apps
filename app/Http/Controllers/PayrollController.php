@@ -170,6 +170,48 @@ class PayrollController extends Controller
     }
 
     // ========================================
+    // HELPER: HITUNG TOTAL BRUTO (FINAL)
+    // ========================================
+    private function computeTotalBruto($p): int
+    {
+        $base =
+            ($p->gaji_pokok ?? 0) +
+            ($p->monthly_kpi ?? 0) +
+            ($p->rapel ?? 0) +
+            ($p->overtime ?? 0) +
+            ($p->insentif_sholat ?? 0) +
+            ($p->monthly_bonus ?? 0) +
+            ($p->tunjangan_pulsa ?? 0) +
+            ($p->tunjangan_kehadiran ?? 0) +
+            ($p->tunjangan_transport ?? 0) +
+            ($p->tunjangan_lainnya ?? 0) +
+            ($p->medical_reimbursement ?? 0) +
+            ($p->bpjs_tk_jkk_0_24_percent ?? 0) +
+            ($p->bpjs_tk_jkm_0_3_percent ?? 0) +
+            ($p->bpjs_kes_4_percent ?? 0) +
+            ($p->yearly_bonus ?? 0) +
+            ($p->thr ?? 0) +
+            ($p->other ?? 0) +
+            ($p->glh ?? 0) +
+            ($p->lm ?? 0) +
+            ($p->lainnya ?? 0);
+
+        if ($p->salary_type === 'nett') {
+            $base +=
+                ($p->bpjs_tk_jht_2_percent ?? 0) +
+                ($p->bpjs_tk_jp_1_percent ?? 0) +
+                ($p->bpjs_kes_1_percent ?? 0) +
+                ($p->pph_21 ?? 0);
+        }
+
+        if (($p->periode ?? '') >= '2026-11') {
+            $base += ($p->ca_kehadiran ?? 0);
+        }
+
+        return (int) $base;
+    }
+
+    // ========================================
     // DATATABLE PENDING
     // ========================================
     public function datatablePending(Request $request)
@@ -201,6 +243,7 @@ class PayrollController extends Controller
                 ->addColumn('karyawan_nama',  fn($p) => $p->karyawan?->nama_lengkap ?? '-')
                 ->addColumn('karyawan_nik',   fn($p) => $p->karyawan?->nik ?? '-')
                 ->addColumn('company_nama',   fn($p) => $p->company?->company_name ?? '-')
+                ->addColumn('total_bruto',    fn($p) => $this->computeTotalBruto($p))
                 ->make(true);
 
         } catch (\Exception $e) {
@@ -248,6 +291,7 @@ class PayrollController extends Controller
                 ->addColumn('karyawan_nama',  fn($p) => $p->karyawan?->nama_lengkap ?? '-')
                 ->addColumn('karyawan_nik',   fn($p) => $p->karyawan?->nik ?? '-')
                 ->addColumn('company_nama',   fn($p) => $p->company?->company_name ?? '-')
+                ->addColumn('total_bruto',    fn($p) => $this->computeTotalBruto($p))
                 ->make(true);
 
         } catch (\Exception $e) {
@@ -295,6 +339,7 @@ class PayrollController extends Controller
                 ->addColumn('karyawan_nama',  fn($p) => $p->karyawan?->nama_lengkap ?? '-')
                 ->addColumn('karyawan_nik',   fn($p) => $p->karyawan?->nik ?? '-')
                 ->addColumn('company_nama',   fn($p) => $p->company?->company_name ?? '-')
+                ->addColumn('total_bruto',    fn($p) => $this->computeTotalBruto($p))
                 ->make(true);
 
         } catch (\Exception $e) {

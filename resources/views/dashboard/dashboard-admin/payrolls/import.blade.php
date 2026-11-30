@@ -175,6 +175,7 @@
                                                     <th>BPJS TK JP 1%</th>
                                                     <th>BPJS Kes 4%</th>
                                                     <th>BPJS Kes 1%</th>
+                                                    <th class="bg-light">Total Bruto</th>
                                                     <th class="bg-light">PPh 21</th>
                                                     <th>GLH</th>
                                                     <th>LM</th>
@@ -217,6 +218,7 @@
                                                     <td class="text-end" id="ft-bpjs_tk_jp_1">-</td>
                                                     <td class="text-end" id="ft-bpjs_kes_4">-</td>
                                                     <td class="text-end" id="ft-bpjs_kes_1">-</td>
+                                                    <td class="text-end bg-light" id="ft-total_bruto">-</td>
                                                     <td class="text-end bg-light" id="ft-pph_21">-</td>
                                                     <td class="text-end" id="ft-glh">-</td>
                                                     <td class="text-end" id="ft-lm">-</td>
@@ -1024,6 +1026,20 @@ function showValidData() {
             { data: 'bpjs_tk_jp_1_percent', render: formatRupiah, className: 'text-end' },
             { data: 'bpjs_kes_4_percent', render: formatRupiah, className: 'text-end' },
             { data: 'bpjs_kes_1_percent', render: formatRupiah, className: 'text-end' },
+            {
+                data: 'total_bruto',
+                render: function(data, type, row) {
+                    if (data === null || data === undefined) {
+                        return '<span class="badge badge-light-secondary">Belum Dihitung</span>';
+                    }
+                    let html = '<span class="fw-bold">' + formatRupiah(data) + '</span>';
+                    if (row.ter_percentage !== null && row.ter_percentage !== undefined) {
+                        html += '<br><small class="text-muted">TER ' + row.ter_percentage + '%</small>';
+                    }
+                    return html;
+                },
+                className: 'text-end bg-light'
+            },
             { 
                 data: 'pph_21', 
                 render: function(data, type, row) {
@@ -1106,6 +1122,7 @@ function renderFooterTotals(totals) {
         ['bpjs_tk_jp_1', totals.bpjs_tk_jp_1_percent],
         ['bpjs_kes_4', totals.bpjs_kes_4_percent],
         ['bpjs_kes_1', totals.bpjs_kes_1_percent],
+        ['total_bruto', totals.total_bruto],
         ['pph_21', totals.pph_21],
         ['glh', totals.glh],
         ['lm', totals.lm],

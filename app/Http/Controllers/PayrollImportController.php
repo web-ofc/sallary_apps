@@ -341,6 +341,8 @@ class PayrollImportController extends Controller
                 'ca_corporate' => $row['ca_corporate'] ?? 0,
                 'ca_personal' => $row['ca_personal'] ?? 0,
                 'ca_kehadiran' => $row['ca_kehadiran'] ?? 0,
+                'total_bruto' => $row['_calculation_details']['bruto_final'] ?? null,
+                'ter_percentage' => $row['_calculation_details']['ter_percentage'] ?? null,
                 'pph_21' => $row['pph_21'] ?? 0,
 
                 // ✅ tampil pph_21_deduction versi rules (POSITIF)
@@ -413,6 +415,7 @@ class PayrollImportController extends Controller
             ];
         });
 
+        $totals['total_bruto']      = $allData->sum(fn($r) => $r['_calculation_details']['bruto_final'] ?? 0);
         $totals['total_penerimaan'] = $allFormatted->sum('total_penerimaan');
         $totals['total_potongan']   = $allFormatted->sum('total_potongan');
         $totals['gaji_bersih']      = $allFormatted->sum('gaji_bersih');

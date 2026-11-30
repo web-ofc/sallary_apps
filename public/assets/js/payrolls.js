@@ -273,7 +273,15 @@ $(document).ready(function () {
             className: "text-end",
             render: R,
         },
-        // --- Summary (4) ---
+        // --- Summary (5) ---
+        {
+            data: "total_bruto",
+            name: "total_bruto",
+            orderable: false,
+            searchable: false,
+            className: "text-end fw-bold",
+            render: R,
+        },
         {
             data: "salary",
             name: "salary",

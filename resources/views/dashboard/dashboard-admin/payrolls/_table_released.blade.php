@@ -69,7 +69,7 @@
                 <th colspan="6" class="text-center bg-primary bg-opacity-10">BPJS TK</th>
                 <th colspan="2" class="text-center bg-secondary bg-opacity-10">BPJS KES</th>
                 <th colspan="5" class="text-center bg-secondary bg-opacity-10">Lainnya</th>
-                <th colspan="4" class="text-center bg-dark bg-opacity-10">Summary</th>
+                <th colspan="5" class="text-center bg-dark bg-opacity-10">Summary</th>
                 <th rowspan="2" class="text-center align-middle min-w-120px">Actions</th>
             </tr>
             <tr>
@@ -105,6 +105,7 @@
                 <th class="text-center min-w-120px bg-secondary bg-opacity-10">LM</th>
                 <th class="text-center min-w-120px bg-secondary bg-opacity-10">Lainnya</th>
                 <th class="text-center min-w-120px bg-secondary bg-opacity-10">Tunjangan</th>
+                <th class="text-center min-w-150px bg-dark bg-opacity-10 fw-bold">Total Bruto</th>
                 <th class="text-center min-w-150px bg-dark bg-opacity-10 fw-bold">Salary</th>
                 <th class="text-center min-w-150px bg-dark bg-opacity-10 fw-bold">Total Penerimaan</th>
                 <th class="text-center min-w-150px bg-dark bg-opacity-10 fw-bold">Total Potongan</th>

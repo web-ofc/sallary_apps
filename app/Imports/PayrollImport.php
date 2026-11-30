@@ -421,6 +421,28 @@ class PayrollDataSheet implements ToCollection, WithHeadingRow, SkipsOnError, Sk
             'bpjs_tk_jp_2_percent', 'bpjs_tk_jp_1_percent',
             'bpjs_kes_4_percent', 'bpjs_kes_1_percent', 'glh', 'lm', 'lainnya'
         ];
+
+        // Kolom BPJS persentase: wajib >= 0 karena sistem/view sudah otomatis mengonversi ke potongan (minus)
+        $bpjsPositiveFields = [
+            'bpjs_tk_jht_3_7_percent', 'bpjs_tk_jht_2_percent',
+            'bpjs_tk_jkk_0_24_percent', 'bpjs_tk_jkm_0_3_percent',
+            'bpjs_tk_jp_2_percent', 'bpjs_tk_jp_1_percent',
+            'bpjs_kes_4_percent', 'bpjs_kes_1_percent',
+        ];
+
+        // Kolom penghasilan / pajak: wajib >= 0
+        $mustBePositiveFields = [
+            'gaji_pokok', 'monthly_kpi', 'overtime',
+            'insentif_sholat', 'monthly_bonus', 'rapel',
+            'tunjangan_pulsa', 'tunjangan_kehadiran', 'tunjangan_transport', 'tunjangan_lainnya',
+            'yearly_bonus', 'thr', 'glh', 'lm', 'pph_21', 'pph_21_deduction',
+        ];
+
+        // Kolom potongan langsung (tidak di-negasi di codingan/view): wajib <= 0 (minus atau 0)
+        $mustBeNegativeOrZeroFields = [
+            'ca_corporate', 'ca_personal', 'ca_kehadiran',
+            'bpjs_tenaga_kerja', 'bpjs_kesehatan',
+        ];
         
         foreach ($numericFields as $field) {
             $value = $row[$field] ?? null;
@@ -430,10 +452,23 @@ class PayrollDataSheet implements ToCollection, WithHeadingRow, SkipsOnError, Sk
                 continue;
             }
             
+            $label = ucwords(str_replace('_', ' ', $field));
+
             if (!is_numeric($value)) {
-                $errors[] = ucwords(str_replace('_', ' ', $field)) . " harus berupa angka";
+                $errors[] = "{$label} harus berupa angka";
+                continue;
+            }
+
+            $intVal = (int) $value;
+
+            if (in_array($field, $bpjsPositiveFields, true) && $intVal < 0) {
+                $errors[] = "{$label} tidak boleh minus ({$intVal}) — isi angka positif saja, sistem sudah otomatis menghitung sebagai potongan";
+            } elseif (in_array($field, $mustBePositiveFields, true) && $intVal < 0) {
+                $errors[] = "{$label} tidak boleh minus ({$intVal}) — harus diisi angka positif atau 0";
+            } elseif (in_array($field, $mustBeNegativeOrZeroFields, true) && $intVal > 0) {
+                $errors[] = "{$label} tidak boleh positif ({$intVal}) — harus diisi minus atau 0 (contoh: -{$intVal})";
             } else {
-                $data[$field] = (int) $value;
+                $data[$field] = $intVal;
             }
         }
         

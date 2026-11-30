@@ -303,6 +303,11 @@ class Pph21CalculatorService
                 ($payroll->bpjs_kes_1_percent ?? 0);
         }
 
+        // ✅ Mulai periode 2026-11 dst, ca_kehadiran (bernilai negatif) masuk sebagai pengurang bruto
+        if (($payroll->periode ?? '') >= '2026-11') {
+            $base += ($payroll->ca_kehadiran ?? 0);
+        }
+
         return $base;
     }
 
