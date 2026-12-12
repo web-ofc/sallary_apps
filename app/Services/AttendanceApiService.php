@@ -2983,4 +2983,60 @@ class AttendanceApiService
         Log::info("All Range Bruto cache cleared");
     }
 
+    /**
+     * Kirim notifikasi push & in-app ke absensi-api saat slip gaji dirilis (is_released=1 & is_released_slip=1).
+     * Non-blocking: error dicatat di log agar proses release payroll tidak pernah gagal.
+     *
+     * @param array<int, array{karyawan_id:int, periode:string, payroll_id?:int|null}> $items
+     */
+    public function notifySlipReleased(array $items): array
+    {
+        if (empty($items)) {
+            return ['success' => true, 'notified_count' => 0, 'skipped_no_account' => 0];
+        }
+
+        if (empty($this->baseUrl) || empty($this->token)) {
+            Log::warning('Skip notifySlipReleased: ATTENDANCE_API_URL atau ATTENDANCE_API_TOKEN belum diset');
+            return ['success' => false, 'message' => 'Attendance API belum dikonfigurasi'];
+        }
+
+        $totalNotified = 0;
+        $totalSkipped = 0;
+        $allOk = true;
+
+        foreach (array_chunk($items, 200) as $chunk) {
+            try {
+                $response = Http::withToken($this->token)
+                    ->acceptJson()
+                    ->timeout(15)
+                    ->post(rtrim($this->baseUrl, '/') . '/payrolls/notify-slip-released', [
+                        'items' => $chunk,
+                    ]);
+
+                if ($response->successful()) {
+                    $json = $response->json();
+                    $totalNotified += (int) ($json['notified_count'] ?? 0);
+                    $totalSkipped += (int) ($json['skipped_no_account'] ?? 0);
+                } else {
+                    $allOk = false;
+                    Log::warning('notifySlipReleased gagal di absensi-api', [
+                        'status' => $response->status(),
+                        'body'   => $response->body(),
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                $allOk = false;
+                Log::error('notifySlipReleased error koneksi ke absensi-api', [
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        return [
+            'success'            => $allOk,
+            'notified_count'     => $totalNotified,
+            'skipped_no_account' => $totalSkipped,
+        ];
+    }
+
 }

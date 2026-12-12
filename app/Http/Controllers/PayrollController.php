@@ -391,9 +391,29 @@ class PayrollController extends Controller
                 $dataToUpdate['is_released_slip'] = true;
             }
 
+            // Kumpulkan karyawan yang baru saja berubah ke is_released_slip = 1 (hindari notif ganda)
+            $notifyItems = [];
+            if ($releaseSlip) {
+                foreach ($payrolls as $p) {
+                    if (!$p->is_released_slip && !empty($p->karyawan_id) && !empty($p->periode)) {
+                        $notifyItems[] = [
+                            'karyawan_id' => (int) $p->karyawan_id,
+                            'periode'     => (string) $p->periode,
+                            'payroll_id'  => (int) $p->id,
+                        ];
+                    }
+                }
+            }
+
             $updated = Payroll::whereIn('id', $payrolls->pluck('id'))->update($dataToUpdate);
 
             DB::commit();
+
+            // Kirim push notif ke absensi-api setelah commit (non-blocking)
+            $notifyResult = null;
+            if (!empty($notifyItems)) {
+                $notifyResult = app(\App\Services\AttendanceApiService::class)->notifySlipReleased($notifyItems);
+            }
 
             $message = "{$updated} payroll berhasil dirilis";
             if ($releaseSlip) {
@@ -405,6 +425,7 @@ class PayrollController extends Controller
                 'message'        => $message,
                 'updated_count'  => $updated,
                 'released_slip'  => $releaseSlip,
+                'notification'   => $notifyResult,
             ]);
 
         } catch (\Exception $e) {
