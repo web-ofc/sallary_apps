@@ -245,10 +245,12 @@
                                         <i class="fas fa-check"></i> Import ke Database (<span id="validCount">0</span> baris)
                                     </button>
                                     
-                                    <!-- 🆕 TOMBOL BARU: Import untuk PPh21 Tahunan -->
+                                    <!-- 🆕 TOMBOL BARU: Import untuk PPh21 Tahunan (khusus super admin id 1) -->
+                                    @if(auth()->check() && (int) auth()->id() === 1)
                                     <button type="button" class="btn btn-info" id="btnImportAnnual" style="display: none;" onclick="processImportAnnual()">
                                         <i class="fas fa-calendar-check"></i> Import PPh21 Tahunan (<span id="validCountAnnual">0</span> baris)
                                     </button>
+                                    @endif
                                     
                                     <button type="button" class="btn btn-light" onclick="resetForm()">
                                         <i class="fas fa-redo"></i> Upload File Baru

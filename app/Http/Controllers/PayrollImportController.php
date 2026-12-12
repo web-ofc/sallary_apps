@@ -869,6 +869,13 @@ class PayrollImportController extends Controller
 
     public function processAnnual(Request $request)
 {
+    if ((int) auth()->id() !== 1) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Akses ditolak. Import PPh21 Tahunan hanya untuk admin utama.'
+        ], 403);
+    }
+
     try {
         set_time_limit(300);
         
