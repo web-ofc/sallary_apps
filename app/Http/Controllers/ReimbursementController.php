@@ -59,6 +59,8 @@ class ReimbursementController extends Controller
                 'reimbursements.user_by_id',
                 'reimbursements.approved_id',
                 'reimbursements.approved_at',
+                'reimbursements.rejected_at',
+                'reimbursements.reject_reason',
                 'reimbursements.created_at',
                 'karyawans.nama_lengkap as karyawan_nama',
                 'companies.company_name as company_nama',
@@ -75,6 +77,11 @@ class ReimbursementController extends Controller
 
         if ($request->filled('status')) {
             $query->where('reimbursements.status', $request->status === 'approved');
+            if ($request->status === 'rejected') {
+                $query->whereNotNull('reimbursements.rejected_at');
+            } elseif ($request->status === 'pending') {
+                $query->whereNull('reimbursements.rejected_at');
+            }
         }
         if ($request->filled('year')) {
             $query->where('reimbursements.year_budget', $request->year);
@@ -107,7 +114,9 @@ class ReimbursementController extends Controller
             })
             ->editColumn('status', fn($r) => $r->status
                 ? '<span class="badge badge-light-success">Approved</span>'
-                : '<span class="badge badge-light-warning">Pending</span>')
+                : ($r->rejected_at
+                    ? '<span class="badge badge-light-danger">Ditolak</span><div class="text-muted fs-8 mt-1">' . e($r->reject_reason) . '</div>'
+                    : '<span class="badge badge-light-warning">Pending</span>'))
             ->editColumn('approved_at', fn($r) => $r->approved_at
                 ? Carbon::parse($r->approved_at)->setTimezone('Asia/Jakarta')->translatedFormat('d M Y')
                 : '<span class="text-muted">-</span>')
@@ -471,7 +480,13 @@ class ReimbursementController extends Controller
                 ], 422);
             }
 
-            $reimbursement->update(['year_budget' => $request->year_budget]);
+            // Data yang diperbaiki setelah ditolak kembali menunggu persetujuan.
+            $reimbursement->update([
+                'year_budget'   => $request->year_budget,
+                'rejected_at'   => null,
+                'rejected_id'   => null,
+                'reject_reason' => null,
+            ]);
             $reimbursement->childs()->delete();
 
             foreach ($request->children as $child) {

@@ -17,6 +17,7 @@
                 <select class="form-select form-control form-control-solid form-select-sm" id="filter-status" data-control="select2" data-placeholder="Semua Status">
                     <option value="">Semua Status</option>
                     <option value="pending">Pending</option>
+                    <option value="rejected">Ditolak</option>
                     <option value="approved">Approved</option>
                 </select>
             </div>
@@ -362,7 +363,7 @@ function renderViewContent(data) {
             </div>
             <div class="col-md-3 px-5 py-4">
                 <div class="text-gray-500 fs-8 fw-semibold text-uppercase ls-1 mb-2">Status</div>
-                ${data.status ? '<span class="badge badge-light-success px-3 py-2">Approved</span>' : '<span class="badge badge-light-warning px-3 py-2">Pending Approval</span>'}
+                ${data.status ? '<span class="badge badge-light-success px-3 py-2">Approved</span>' : (data.rejected_at ? '<span class="badge badge-light-danger px-3 py-2">Ditolak</span>' : '<span class="badge badge-light-warning px-3 py-2">Pending Approval</span>')}
                 <div class="text-muted fs-7 mt-1">ID: ${data.id_recapan||'-'}</div>
             </div>
         </div>
