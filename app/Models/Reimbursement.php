@@ -17,7 +17,6 @@ class Reimbursement extends Model
         'year_budget' => 'integer',
         'status'      => 'boolean',
         'approved_at' => 'date',
-        'rejected_at' => 'datetime',
     ];
 
     protected static function boot()
@@ -108,7 +107,5 @@ class Reimbursement extends Model
     public function scopeByPeriode($query, $periode)  { return $query->where('periode_slip', $periode); }
     public function scopeByKaryawan($query, $id)      { return $query->where('karyawan_id', $id); }
     public function scopeApproved($query)             { return $query->where('status', true); }
-    /** Menunggu keputusan: belum disetujui dan tidak ditolak. */
-    public function scopePending($query)              { return $query->where('status', false)->whereNull('rejected_at'); }
-    public function scopeRejected($query)             { return $query->where('status', false)->whereNotNull('rejected_at'); }
+    public function scopePending($query)              { return $query->where('status', false); }
 }

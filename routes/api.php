@@ -180,9 +180,6 @@ Route::middleware('auth:sanctum')->group(function () {
         // PUT /api/reimbursements/{id}/approve
         // Body: approved_id (optional, default 6 dari auth karyawan_id)
         Route::put('/{id}/approve', [ReimbursementApiController::class, 'approveReimbursement']);
-
-        // Tolak reimbursement. Body: rejected_id, reason
-        Route::put('/{id}/reject', [ReimbursementApiController::class, 'rejectReimbursement']);
         
     });
 

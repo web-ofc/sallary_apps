@@ -69,11 +69,11 @@ class DashboardController extends Controller
                 ->selectRaw('
                     COUNT(*)                                                             AS total_pengajuan,
                     SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END)                        AS total_approved,
-                    SUM(CASE WHEN status = 0 AND rejected_at IS NULL THEN 1 ELSE 0 END) AS total_pending,
+                    SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END)                        AS total_pending,
                     SUM(CASE WHEN status = 1
                              AND MONTH(approved_at) = ?
                              AND YEAR(approved_at)  = ? THEN 1 ELSE 0 END)             AS approved_bulan_ini,
-                    SUM(CASE WHEN status = 0 AND rejected_at IS NULL
+                    SUM(CASE WHEN status = 0
                              AND MONTH(created_at)  = ?
                              AND YEAR(created_at)   = ? THEN 1 ELSE 0 END)             AS pending_bulan_ini
                 ', [now()->month, $year, now()->month, $year])
@@ -236,7 +236,7 @@ class DashboardController extends Controller
                 ->selectRaw('
                     MONTH(created_at) AS month,
                     SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END) AS approved,
-                    SUM(CASE WHEN status = 0 AND rejected_at IS NULL THEN 1 ELSE 0 END) AS pending
+                    SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END) AS pending
                 ')
                 ->groupByRaw('MONTH(created_at)')
                 ->orderByRaw('MONTH(created_at)')

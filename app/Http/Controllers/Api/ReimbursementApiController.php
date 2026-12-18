@@ -40,7 +40,7 @@ class ReimbursementApiController extends Controller
                 'childs.jenisPenyakit:id,kode,nama_penyakit',
             ])
             ->select('id', 'id_recapan', 'karyawan_id', 'company_id', 'year_budget', 'periode_slip', 'approved_id', 'user_by_id', 'approved_at', 'status', 'created_at', 'updated_at')
-            ->pending()
+            ->where('status', false)
             ->orderBy('created_at', 'desc');
 
             if ($request->filled('karyawan_id'))   $query->where('karyawan_id',  $request->karyawan_id);
@@ -156,8 +156,6 @@ class ReimbursementApiController extends Controller
                         'approver'        => $reimbursement->approver,
                         'approved_at'     => $reimbursement->approved_at,
                         'status'          => $reimbursement->status,
-                        'rejected_at'     => $reimbursement->rejected_at,
-                        'reject_reason'   => $reimbursement->reject_reason,
                         'total_amount'    => $totalAmount,
                         'formatted_total' => 'Rp ' . number_format($totalAmount, 0, ',', '.'),
                         'created_at'      => $reimbursement->created_at,
@@ -206,13 +204,6 @@ class ReimbursementApiController extends Controller
                 ], 400);
             }
 
-            if ($reimbursement->rejected_at) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Reimbursement ini sudah ditolak. Perbaiki datanya dulu supaya bisa diajukan lagi.'
-                ], 400);
-            }
-
             $reimbursement->status      = true;
             $reimbursement->approved_at = now();
 
@@ -258,40 +249,6 @@ class ReimbursementApiController extends Controller
     }
 
     /**
-     * Tolak reimbursement yang masih menunggu (alasan wajib).
-     * Endpoint: PUT /api/reimbursements/{id}/reject
-     */
-    public function rejectReimbursement(Request $request, $id)
-    {
-        $validator = Validator::make($request->all(), [
-            'rejected_id' => 'required|integer|exists:karyawans,absen_karyawan_id',
-            'reason'      => 'required|string|max:255',
-        ]);
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()->first(),
-                'errors'  => $validator->errors()
-            ], 422);
-        }
-
-        // Update bersyarat: tidak menimpa pengajuan yang keburu disetujui/ditolak.
-        $updated = Reimbursement::whereKey($id)->pending()->update([
-            'rejected_at'   => now(),
-            'rejected_id'   => $request->rejected_id,
-            'reject_reason' => $request->reason,
-        ]);
-        if (!$updated) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Reimbursement tidak ditemukan atau sudah diproses.'
-            ], 409);
-        }
-
-        return response()->json(['success' => true, 'message' => 'Reimbursement ditolak', 'data' => ['id' => (int) $id]]);
-    }
-
-    /**
      * API 4: Get Summary/Statistics
      * Endpoint: GET /api/reimbursements/summary
      */
@@ -307,11 +264,11 @@ class ReimbursementApiController extends Controller
 
             $childsSelect = ['id', 'reimbursement_id', 'tagihan_dokter', 'tagihan_obat', 'tagihan_kacamata', 'tagihan_gigi'];
 
-            $totalPending  = (clone $query)->pending()->count();
+            $totalPending  = (clone $query)->where('status', false)->count();
             $totalApproved = (clone $query)->where('status', true)->count();
 
             $totalAmountPending = (clone $query)
-                ->pending()
+                ->where('status', false)
                 ->with(['childs' => fn($q) => $q->select($childsSelect)])
                 ->get()
                 ->sum(fn($r) => $this->calcTotal($r->childs));
