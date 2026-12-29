@@ -34,7 +34,7 @@ return new class extends Migration
                     END
                 ) as tunj_pph_21,
 
-                -- ✅ PPH21 AKHIR (Des / last)
+                -- ✅ PPH21 AKHIR (Des / last) - khusus nett untuk tunjangan bruto
                 SUM(
                     CASE 
                         WHEN pc.salary_type = 'nett' AND COALESCE(pc.is_last_period, 0) = 1
@@ -42,6 +42,24 @@ return new class extends Migration
                         ELSE 0
                     END
                 ) as tunj_pph21_akhir,
+
+                -- ✅ PPH21 MASA (Jan–Nov / non-last) untuk SEMUA salary_type (gross & nett)
+                SUM(
+                    CASE
+                        WHEN COALESCE(pc.is_last_period, 0) = 0
+                            THEN COALESCE(pc.pph_21, 0)
+                        ELSE 0
+                    END
+                ) as pph21_masa,
+
+                -- ✅ PPH21 AKHIR (Des / last) untuk SEMUA salary_type (gross & nett)
+                SUM(
+                    CASE
+                        WHEN COALESCE(pc.is_last_period, 0) = 1
+                            THEN COALESCE(pc.pph_21, 0)
+                        ELSE 0
+                    END
+                ) as pph21_akhir,
 
                 SUM(CASE WHEN pc.salary_type = 'nett' THEN (COALESCE(pc.bpjs_tk_jht_2_percent, 0) + COALESCE(pc.bpjs_tk_jp_1_percent, 0) + COALESCE(pc.bpjs_kes_1_percent, 0)) ELSE 0 END) as tunjangan_asuransi, 
                 SUM(COALESCE(pc.bpjs_tk_jkk_0_24_percent, 0) + COALESCE(pc.bpjs_tk_jkm_0_3_percent, 0) + COALESCE(pc.bpjs_kes_4_percent, 0)) as bpjs_asuransi,

@@ -127,8 +127,8 @@ class Pph21TahunanController extends Controller
                 $pph21Data      = $this->pph21Service->calculatePph21Tahunan((float) $row->pkp, $lastPeriodDate);
                 return $pph21Data['total_pph21_tahunan'];
             })
-            ->addColumn('pph21_masa',  fn($row) => $row->tunj_pph_21)
-            ->addColumn('pph21_akhir', fn($row) => $row->tunj_pph21_akhir)
+            ->addColumn('pph21_masa',  fn($row) => $row->pph21_masa ?? 0)
+            ->addColumn('pph21_akhir', fn($row) => $row->pph21_akhir ?? 0)
             ->orderColumn('karyawan_nama', fn($query, $order) => $query)
             ->orderColumn('company_name',  fn($query, $order) => $query)
             ->make(true);

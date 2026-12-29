@@ -83,7 +83,7 @@ class Pph21AnnualCalculationService
                 }
 
                 $pkp = (float) $viewData->pkp;
-                $pph21Masa = (float) ($viewData->tunj_pph_21 ?? 0);
+                $pph21Masa = (float) ($viewData->pph21_masa ?? 0);
 
                 $calc = $this->calculatePph21FromPkp($pkp, $karyawanId, $periode);
                 if (!$calc['success']) {

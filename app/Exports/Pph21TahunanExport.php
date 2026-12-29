@@ -167,8 +167,8 @@ class Pph21TahunanExport implements
         }
         
         $data[] = $pph21Data['total_pph21_tahunan'];
-        $data[] = $row->tunj_pph_21;
-        $data[] = $row->tunj_pph21_akhir;
+        $data[] = $row->pph21_masa ?? 0;
+        $data[] = $row->pph21_akhir ?? 0;
         
         return $data;
     }

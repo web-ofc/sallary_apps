@@ -86,7 +86,7 @@ class PayrollAnnualController extends Controller
             
             return DataTables::of($query)
                 ->addColumn('pph21_masa', function($row) {
-                    return $row->tunj_pph_21;
+                    return $row->pph21_masa ?? 0;
                 })
                 ->addColumn('pph21_tahunan', function($row) {
                     $calculation = $this->annualService->calculatePph21FromPkp(
@@ -103,7 +103,7 @@ class PayrollAnnualController extends Controller
                         $row->periode
                     );
                     $pph21Tahunan = $calculation['pph21_tahunan'] ?? 0;
-                    $pph21Akhir = $pph21Tahunan - $row->tunj_pph_21;
+                    $pph21Akhir = $pph21Tahunan - ($row->pph21_masa ?? 0);
                     return max(0, $pph21Akhir);
                 })
                 // ✅ TAMBAHKAN: Bracket columns
@@ -386,7 +386,7 @@ class PayrollAnnualController extends Controller
             );
 
             $pph21Tahunan = $calculation['pph21_tahunan'] ?? 0;
-            $pph21Akhir = max(0, $pph21Tahunan - ($data->tunj_pph_21 ?? 0));
+            $pph21Akhir = max(0, $pph21Tahunan - ($data->pph21_masa ?? 0));
             
             return response()->json([
                 'karyawan_nama' => $data->karyawan_nama,
@@ -415,7 +415,7 @@ class PayrollAnnualController extends Controller
                 
                 'total_bruto' => $data->total_bruto,
                 'pkp' => $data->pkp,
-                'pph21_masa' => $data->tunj_pph_21,
+                'pph21_masa' => $data->pph21_masa ?? 0,
                 'pph21_tahunan' => $pph21Tahunan,
                 'pph21_akhir' => $pph21Akhir,
                 'bracket_details' => $calculation['bracket_details'],
