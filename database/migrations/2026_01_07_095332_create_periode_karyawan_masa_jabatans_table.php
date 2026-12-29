@@ -78,7 +78,16 @@ return new class extends Migration
                 ) as total_bruto,
 
                 COUNT(pc.id) as masa_jabatan,
-                SUM(COALESCE(pc.bpjs_tenaga_kerja, 0)) as premi_asuransi,
+                SUM(
+                    CASE
+                        WHEN pc.salary_type = 'nett' THEN
+                            COALESCE(pc.bpjs_tenaga_kerja, 0)
+                            - COALESCE(pc.bpjs_tk_jht_2_percent, 0)
+                            - COALESCE(pc.bpjs_tk_jp_1_percent, 0)
+                        ELSE
+                            COALESCE(pc.bpjs_tenaga_kerja, 0)
+                    END
+                ) as premi_asuransi,
 
                 ROUND(
                     LEAST(
@@ -115,7 +124,7 @@ return new class extends Migration
                     ) * 0.05 * COUNT(pc.id)
                 ) as biaya_jabatan,
 
-                (SUM(COALESCE(pc.bpjs_tk_jht_2_percent, 0)) - SUM(COALESCE(pc.bpjs_tk_jp_1_percent, 0))) as iuran_jht,
+                0 as iuran_jht,
                 MAX(ptkp.kriteria) as kriteria,
                 MAX(ptkp.status) as status,
                 MAX(CAST(ptkp.besaran_ptkp AS UNSIGNED)) as besaran_ptkp,
@@ -185,8 +194,17 @@ return new class extends Migration
                                     ) / COUNT(pc.id),
                                     10000000
                                 ) * 0.05 * COUNT(pc.id)
+                            ) +
+                            SUM(
+                                CASE
+                                    WHEN pc.salary_type = 'nett' THEN
+                                        COALESCE(pc.bpjs_tenaga_kerja, 0)
+                                        - COALESCE(pc.bpjs_tk_jht_2_percent, 0)
+                                        - COALESCE(pc.bpjs_tk_jp_1_percent, 0)
+                                    ELSE
+                                        COALESCE(pc.bpjs_tenaga_kerja, 0)
+                                END
                             ) -
-                            (SUM(COALESCE(pc.bpjs_tk_jht_2_percent, 0)) - SUM(COALESCE(pc.bpjs_tk_jp_1_percent, 0))) -
                             COALESCE(MAX(CAST(ptkp.besaran_ptkp AS UNSIGNED)), 0)
                         ) / 1000
                     ) * 1000,

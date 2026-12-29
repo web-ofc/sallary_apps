@@ -301,13 +301,12 @@
                         </thead>
                         <tbody>
                             <tr><td class="fw-bold">Masa Jabatan</td><td><code>COUNT(id)</code> — jumlah bulan payroll karyawan pada tahun tersebut</td></tr>
-                            <tr><td class="fw-bold">Premi Asuransi</td><td><code>SUM(bpjs_tenaga_kerja)</code> &nbsp;<span class="text-muted">(kolom informasi, tidak mengurangi PKP)</span></td></tr>
+                            <tr><td class="fw-bold">Premi Asuransi</td><td><code>GROSS</code>: <code>SUM(bpjs_tenaga_kerja)</code> &nbsp;|&nbsp; <code>NETT</code>: <code>SUM(bpjs_tenaga_kerja - bpjs_tk_jht_2_percent - bpjs_tk_jp_1_percent)</code> &nbsp;<span class="text-muted">(bernilai negatif, menjadi pengurang PKP)</span></td></tr>
                             <tr><td class="fw-bold">Biaya Jabatan</td><td><code>ROUND(LEAST(Total Bruto / Masa Jabatan, 10.000.000) * 5% * Masa Jabatan)</code> &nbsp;<span class="text-muted">(maks Rp 500.000/bulan)</span></td></tr>
-                            <tr><td class="fw-bold">Iuran JHT</td><td><code>SUM(bpjs_tk_jht_2_percent) - SUM(bpjs_tk_jp_1_percent)</code></td></tr>
                             <tr><td class="fw-bold">Status PTKP &amp; PTKP</td><td>Diambil dari <code>karyawan_ptkp_histories</code> (sesuai tahun) &rarr; <code>list_ptkps.besaran_ptkp</code></td></tr>
                             <tr class="table-warning">
                                 <td class="fw-bold">PKP</td>
-                                <td><code>MAX(0, FLOOR((Total Bruto - Biaya Jabatan - Iuran JHT - PTKP) / 1000) * 1000)</code> &nbsp;<span class="text-muted">(dibulatkan ke bawah ribuan)</span></td>
+                                <td><code>MAX(0, FLOOR((Total Bruto - Biaya Jabatan + Premi Asuransi - PTKP) / 1000) * 1000)</code> &nbsp;<span class="text-muted">(Premi Asuransi negatif sehingga mengurangi PKP; dibulatkan ke bawah ribuan)</span></td>
                             </tr>
                         </tbody>
                     </table>
@@ -370,12 +369,11 @@ function generateTableHeader(brackets) {
             <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(yearly_bonus + thr + other + glh + lm + lainnya)">THR & Bonus</th>
             <th rowspan="3" class="min-w-125px" style="cursor:help; text-decoration:underline dotted;" title="Salary + Overtime + Tunjangan + Natura + Tunj PPh21 (Masa+Akhir) + Tunj Asuransi + BPJS Asuransi + THR &amp; Bonus + SUM(ca_kehadiran untuk periode &gt;= 2026-11)">Total Bruto</th>
             <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="COUNT(id) — jumlah bulan payroll dalam tahun berjalan">Masa Jabatan</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(bpjs_tenaga_kerja) — info saja, tidak mengurangi PKP">Premi Asuransi</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="GROSS: SUM(bpjs_tenaga_kerja) | NETT: SUM(bpjs_tenaga_kerja - bpjs_tk_jht_2_percent - bpjs_tk_jp_1_percent) — pengurang PKP">Premi Asuransi</th>
             <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="ROUND(LEAST(Total Bruto / Masa Jabatan, 10.000.000) * 5% * Masa Jabatan) — maks Rp 500.000/bulan">Biaya Jabatan</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(bpjs_tk_jht_2_percent) - SUM(bpjs_tk_jp_1_percent)">Iuran JHT</th>
             <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="Status PTKP karyawan pada tahun berjalan (karyawan_ptkp_histories)">Status PTKP</th>
             <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="Besaran PTKP tahunan sesuai status PTKP (list_ptkps.besaran_ptkp)">PTKP</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="MAX(0, FLOOR((Total Bruto - Biaya Jabatan - Iuran JHT - PTKP) / 1000) * 1000)">PKP</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="MAX(0, FLOOR((Total Bruto - Biaya Jabatan + Premi Asuransi - PTKP) / 1000) * 1000)">PKP</th>
             <th colspan="${brackets.length}" class="section-label pkp-section">PKP per Bracket</th>
             <th colspan="${brackets.length}" class="section-label tax-section">Pajak per Bracket</th>
             <th rowspan="3" class="min-w-125px total-column" style="cursor:help; text-decoration:underline dotted;" title="Total Pajak per Bracket (tarif progresif Pasal 17 dari PKP)">PPh 21 Tahunan</th>
@@ -544,12 +542,6 @@ function generateColumns(brackets) {
         // 17. Biaya Jabatan
         { 
             data: 'biaya_jabatan',
-            className: 'text-end',
-            render: formatRupiah
-        },
-        // 18. Iuran JHT
-        { 
-            data: 'iuran_jht',
             className: 'text-end',
             render: formatRupiah
         },
@@ -963,10 +955,6 @@ function showDetail(karyawanId, companyId, salaryType, periode) {
                         <tr>
                             <td class="fw-bold ">Biaya Jabatan (5%)</td>
                             <td class="">${formatRupiah(data.biaya_jabatan)}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold ">Iuran JHT</td>
-                            <td class="">${formatRupiah(data.iuran_jht)}</td>
                         </tr>
                         <tr>
                             <td class="fw-bold">Status PTKP</td>
