@@ -76,6 +76,9 @@
                 </ul>
             </div>
             <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-light-info" data-bs-toggle="modal" data-bs-target="#formulaGuideModal">
+                    <i class="fas fa-book-open me-1"></i> Panduan Rumus Kolom
+                </button>
                 <a href="{{ route('payrolls.index') }}" class="btn btn-sm btn-light">
                     <i class="fas fa-arrow-left"></i> Kembali ke Payroll
                 </a>
@@ -236,6 +239,108 @@
     </div>
 </div>
 <!--end::Modal Progress-->
+
+<!--begin::Modal Panduan Rumus Kolom-->
+<div class="modal fade" id="formulaGuideModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-book-open text-info me-2"></i>Panduan Sumber Kolom &amp; Rumus PPh 21 Tahunan
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-light-info d-flex align-items-center mb-5 py-3">
+                    <i class="fas fa-info-circle text-info fs-3 me-3"></i>
+                    <div class="fs-7">
+                        Semua angka di bawah berasal dari akumulasi 1 tahun (<code>periode_karyawan_masa_jabatans</code>) per kombinasi
+                        <strong>Tahun + Karyawan + Company + Salary Type</strong>. Kamu juga bisa arahkan kursor (<em>hover</em>) ke judul kolom di tabel untuk melihat rumusnya secara cepat.
+                    </div>
+                </div>
+
+                <h6 class="fw-bold text-primary mb-2">1. Komponen Penghasilan Bruto</h6>
+                <div class="table-responsive mb-5">
+                    <table class="table table-sm table-bordered table-row-dashed align-middle fs-7">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 22%;">Kolom</th>
+                                <th>Sumber dari Tabel <code>payrolls</code> / Rumus</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="fw-bold">Salary</td><td><code>SUM(gaji_pokok + monthly_kpi + rapel)</code></td></tr>
+                            <tr><td class="fw-bold">Overtime</td><td><code>SUM(overtime)</code></td></tr>
+                            <tr><td class="fw-bold">Tunjangan</td><td><code>SUM(insentif_sholat + monthly_bonus + tunjangan_pulsa + tunjangan_kehadiran + tunjangan_transport + tunjangan_lainnya)</code></td></tr>
+                            <tr><td class="fw-bold">Tunj PPh21 Masa</td><td>Jika <code>salary_type = nett</code> &amp; <code>is_last_period = 0</code>: <code>SUM(pph_21)</code> &nbsp;<span class="text-muted">(gross = 0)</span></td></tr>
+                            <tr><td class="fw-bold">Tunj PPh21 Akhir</td><td>Jika <code>salary_type = nett</code> &amp; <code>is_last_period = 1</code>: <code>SUM(pph_21)</code> &nbsp;<span class="text-muted">(gross = 0)</span></td></tr>
+                            <tr><td class="fw-bold">Tunj Asuransi</td><td>Jika <code>salary_type = nett</code>: <code>SUM(bpjs_tk_jht_2_percent + bpjs_tk_jp_1_percent + bpjs_kes_1_percent)</code> &nbsp;<span class="text-muted">(gross = 0)</span></td></tr>
+                            <tr><td class="fw-bold">Natura</td><td><code>SUM(medical_reimbursement)</code></td></tr>
+                            <tr><td class="fw-bold">BPJS Asuransi</td><td><code>SUM(bpjs_tk_jkk_0_24_percent + bpjs_tk_jkm_0_3_percent + bpjs_kes_4_percent)</code></td></tr>
+                            <tr><td class="fw-bold">THR &amp; Bonus</td><td><code>SUM(yearly_bonus + thr + other + glh + lm + lainnya)</code></td></tr>
+                            <tr class="table-primary">
+                                <td class="fw-bold">Total Bruto</td>
+                                <td>
+                                    <code>Salary + Overtime + Tunjangan + Natura + Tunj PPh21 Masa + Tunj PPh21 Akhir + Tunj Asuransi + BPJS Asuransi + THR &amp; Bonus</code>
+                                    <br><span class="text-danger fw-semibold">+ <code>SUM(ca_kehadiran)</code> khusus periode <code>&gt;= 2026-11</code></span>
+                                    <span class="text-muted">(nilai <code>ca_kehadiran</code> negatif sehingga mengurangi bruto)</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h6 class="fw-bold text-primary mb-2">2. Pengurang &amp; Penghasilan Kena Pajak (PKP)</h6>
+                <div class="table-responsive mb-5">
+                    <table class="table table-sm table-bordered table-row-dashed align-middle fs-7">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 22%;">Kolom</th>
+                                <th>Sumber / Rumus</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="fw-bold">Masa Jabatan</td><td><code>COUNT(id)</code> — jumlah bulan payroll karyawan pada tahun tersebut</td></tr>
+                            <tr><td class="fw-bold">Premi Asuransi</td><td><code>SUM(bpjs_tenaga_kerja)</code> &nbsp;<span class="text-muted">(kolom informasi, tidak mengurangi PKP)</span></td></tr>
+                            <tr><td class="fw-bold">Biaya Jabatan</td><td><code>ROUND(LEAST(Total Bruto / Masa Jabatan, 10.000.000) * 5% * Masa Jabatan)</code> &nbsp;<span class="text-muted">(maks Rp 500.000/bulan)</span></td></tr>
+                            <tr><td class="fw-bold">Iuran JHT</td><td><code>SUM(bpjs_tk_jht_2_percent) - SUM(bpjs_tk_jp_1_percent)</code></td></tr>
+                            <tr><td class="fw-bold">Status PTKP &amp; PTKP</td><td>Diambil dari <code>karyawan_ptkp_histories</code> (sesuai tahun) &rarr; <code>list_ptkps.besaran_ptkp</code></td></tr>
+                            <tr class="table-warning">
+                                <td class="fw-bold">PKP</td>
+                                <td><code>MAX(0, FLOOR((Total Bruto - Biaya Jabatan - Iuran JHT - PTKP) / 1000) * 1000)</code> &nbsp;<span class="text-muted">(dibulatkan ke bawah ribuan)</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h6 class="fw-bold text-primary mb-2">3. Perhitungan PPh 21</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered table-row-dashed align-middle fs-7 mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 22%;">Kolom</th>
+                                <th>Rumus</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="fw-bold">PKP &amp; Pajak per Bracket</td><td>Pemecahan <strong>PKP</strong> ke lapisan tarif Pasal 17 (<code>pph21_tax_brackets</code>: 5%, 15%, 25%, 30%, 35%)</td></tr>
+                            <tr><td class="fw-bold">PPh 21 Tahunan</td><td>Total penjumlahan <strong>Pajak per Bracket</strong></td></tr>
+                            <tr><td class="fw-bold">PPh 21 Masa</td><td>Total PPh 21 yang sudah dipotong/dibayar pada bulan Jan&ndash;Nov (<code>is_last_period = 0</code>)</td></tr>
+                            <tr class="table-success">
+                                <td class="fw-bold">PPh 21 Akhir</td>
+                                <td><code>MAX(0, PPh 21 Tahunan - PPh 21 Masa)</code> &nbsp;<span class="text-muted">(disimpan ke periode akhir <code>is_last_period = 1</code>; khusus <code>nett</code> diiterasi gross-up sampai stabil)</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!--end::Modal Panduan Rumus Kolom-->
 @endsection
 
 @push('scripts')
@@ -254,28 +359,28 @@ function generateTableHeader(brackets) {
             <th rowspan="3" class="min-w-100px">Company</th>
             <th rowspan="3" class="min-w-100px">Periode</th>
             <th rowspan="3" class="min-w-100px">Salary Type</th>
-            <th rowspan="3" class="min-w-100px">Salary</th>
-            <th rowspan="3" class="min-w-100px">Overtime</th>
-            <th rowspan="3" class="min-w-100px">Tunjangan</th>
-            <th rowspan="3" class="min-w-100px">Tunj PPh21 Masa</th>
-            <th rowspan="3" class="min-w-100px">Tunj PPh21 Akhir</th>
-            <th rowspan="3" class="min-w-100px">Tunj Asuransi</th>
-            <th rowspan="3" class="min-w-100px">Natura</th>
-            <th rowspan="3" class="min-w-100px">BPJS Asuransi</th>
-            <th rowspan="3" class="min-w-100px">THR & Bonus</th>
-            <th rowspan="3" class="min-w-125px">Total Bruto</th>
-            <th rowspan="3" class="min-w-100px">Masa Jabatan</th>
-            <th rowspan="3" class="min-w-100px">Premi Asuransi</th>
-            <th rowspan="3" class="min-w-100px">Biaya Jabatan</th>
-            <th rowspan="3" class="min-w-100px">Iuran JHT</th>
-            <th rowspan="3" class="min-w-100px">Status PTKP</th>
-            <th rowspan="3" class="min-w-100px">PTKP</th>
-            <th rowspan="3" class="min-w-100px">PKP</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(gaji_pokok + monthly_kpi + rapel)">Salary</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(overtime)">Overtime</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(insentif_sholat + monthly_bonus + tunjangan_pulsa + tunjangan_kehadiran + tunjangan_transport + tunjangan_lainnya)">Tunjangan</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="Khusus NETT &amp; is_last_period = 0: SUM(pph_21). Gross = 0">Tunj PPh21 Masa</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="Khusus NETT &amp; is_last_period = 1: SUM(pph_21). Gross = 0">Tunj PPh21 Akhir</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="Khusus NETT: SUM(bpjs_tk_jht_2_percent + bpjs_tk_jp_1_percent + bpjs_kes_1_percent). Gross = 0">Tunj Asuransi</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(medical_reimbursement)">Natura</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(bpjs_tk_jkk_0_24_percent + bpjs_tk_jkm_0_3_percent + bpjs_kes_4_percent)">BPJS Asuransi</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(yearly_bonus + thr + other + glh + lm + lainnya)">THR & Bonus</th>
+            <th rowspan="3" class="min-w-125px" style="cursor:help; text-decoration:underline dotted;" title="Salary + Overtime + Tunjangan + Natura + Tunj PPh21 (Masa+Akhir) + Tunj Asuransi + BPJS Asuransi + THR &amp; Bonus + SUM(ca_kehadiran untuk periode &gt;= 2026-11)">Total Bruto</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="COUNT(id) — jumlah bulan payroll dalam tahun berjalan">Masa Jabatan</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(bpjs_tenaga_kerja) — info saja, tidak mengurangi PKP">Premi Asuransi</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="ROUND(LEAST(Total Bruto / Masa Jabatan, 10.000.000) * 5% * Masa Jabatan) — maks Rp 500.000/bulan">Biaya Jabatan</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(bpjs_tk_jht_2_percent) - SUM(bpjs_tk_jp_1_percent)">Iuran JHT</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="Status PTKP karyawan pada tahun berjalan (karyawan_ptkp_histories)">Status PTKP</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="Besaran PTKP tahunan sesuai status PTKP (list_ptkps.besaran_ptkp)">PTKP</th>
+            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="MAX(0, FLOOR((Total Bruto - Biaya Jabatan - Iuran JHT - PTKP) / 1000) * 1000)">PKP</th>
             <th colspan="${brackets.length}" class="section-label pkp-section">PKP per Bracket</th>
             <th colspan="${brackets.length}" class="section-label tax-section">Pajak per Bracket</th>
-            <th rowspan="3" class="min-w-125px total-column">PPh 21 Tahunan</th>
-            <th rowspan="3" class="min-w-125px">PPh 21 Masa</th>
-            <th rowspan="3" class="min-w-125px bg-light">PPh 21 Akhir</th>
+            <th rowspan="3" class="min-w-125px total-column" style="cursor:help; text-decoration:underline dotted;" title="Total Pajak per Bracket (tarif progresif Pasal 17 dari PKP)">PPh 21 Tahunan</th>
+            <th rowspan="3" class="min-w-125px" style="cursor:help; text-decoration:underline dotted;" title="Total PPh 21 yang sudah dipotong/dibayar pada bulan Jan-Nov (is_last_period = 0)">PPh 21 Masa</th>
+            <th rowspan="3" class="min-w-125px bg-light" style="cursor:help; text-decoration:underline dotted;" title="MAX(0, PPh 21 Tahunan - PPh 21 Masa) — disimpan ke periode akhir (is_last_period = 1)">PPh 21 Akhir</th>
             <th rowspan="3" class="min-w-100px">Status</th>
             <th rowspan="3" class="min-w-100px">Aksi</th>
         </tr>
