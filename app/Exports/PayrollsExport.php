@@ -81,6 +81,7 @@ class PayrollsExport implements FromQuery, WithHeadings, WithMapping, WithChunkR
                 'pc.pph_21',
                 'pc.glh',
                 'pc.lm',
+                'pc.lainnya',
 
                 // ini ada di VIEW lu:
                 'pc.salary',
@@ -166,6 +167,7 @@ class PayrollsExport implements FromQuery, WithHeadings, WithMapping, WithChunkR
             'PPh 21',
             'GLH',
             'LM',
+            'Total Bruto',
             'Salary',
             'Total Penerimaan',
             'Total Potongan',
@@ -181,6 +183,8 @@ class PayrollsExport implements FromQuery, WithHeadings, WithMapping, WithChunkR
         if (!empty($row->is_released)) {
             $status = !empty($row->is_released_slip) ? 'Released Slip' : 'Released';
         }
+
+        $totalBruto = $this->computeTotalBruto($row);
 
         return [
             $row->periode ?? '',
@@ -227,6 +231,7 @@ class PayrollsExport implements FromQuery, WithHeadings, WithMapping, WithChunkR
             (int)($row->glh ?? 0),
             (int)($row->lm ?? 0),
 
+            $totalBruto,
             (int)($row->salary ?? 0),
             (int)($row->total_penerimaan ?? 0),
 
@@ -238,5 +243,44 @@ class PayrollsExport implements FromQuery, WithHeadings, WithMapping, WithChunkR
 
             $status,
         ];
+    }
+
+    private function computeTotalBruto($row): int
+    {
+        $base =
+            ($row->gaji_pokok ?? 0) +
+            ($row->monthly_kpi ?? 0) +
+            ($row->rapel ?? 0) +
+            ($row->overtime ?? 0) +
+            ($row->insentif_sholat ?? 0) +
+            ($row->monthly_bonus ?? 0) +
+            ($row->tunjangan_pulsa ?? 0) +
+            ($row->tunjangan_kehadiran ?? 0) +
+            ($row->tunjangan_transport ?? 0) +
+            ($row->tunjangan_lainnya ?? 0) +
+            ($row->medical_reimbursement ?? 0) +
+            ($row->bpjs_tk_jkk_0_24_percent ?? 0) +
+            ($row->bpjs_tk_jkm_0_3_percent ?? 0) +
+            ($row->bpjs_kes_4_percent ?? 0) +
+            ($row->yearly_bonus ?? 0) +
+            ($row->thr ?? 0) +
+            ($row->other ?? 0) +
+            ($row->glh ?? 0) +
+            ($row->lm ?? 0) +
+            ($row->lainnya ?? 0);
+
+        if (($row->salary_type ?? '') === 'nett') {
+            $base +=
+                ($row->bpjs_tk_jht_2_percent ?? 0) +
+                ($row->bpjs_tk_jp_1_percent ?? 0) +
+                ($row->bpjs_kes_1_percent ?? 0) +
+                ($row->pph_21 ?? 0);
+        }
+
+        if (($row->periode ?? '') >= '2026-11') {
+            $base += ($row->ca_kehadiran ?? 0);
+        }
+
+        return (int) $base;
     }
 }
