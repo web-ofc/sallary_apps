@@ -12,7 +12,7 @@
             debug: false,
             newestOnTop: true,
             progressBar: true,
-            positionClass: 'toast-top-right',
+            positionClass: 'toastr-top-right',
             preventDuplicates: true,
             showDuration: 200,
             hideDuration: 200,

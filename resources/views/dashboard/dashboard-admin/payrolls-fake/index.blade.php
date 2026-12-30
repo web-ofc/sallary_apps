@@ -689,7 +689,7 @@ $(document).ready(function() {
         toastr.options = {
             closeButton: true,
             progressBar: true,
-            positionClass: 'toast-top-right',
+            positionClass: 'toastr-top-right',
             timeOut: 3000
         };
         toastr[type](message);

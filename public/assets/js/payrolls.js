@@ -39,8 +39,9 @@ $(document).ready(function () {
         toastr.options = {
             closeButton: true,
             progressBar: true,
-            positionClass: "toast-top-right",
-            timeOut: 3000,
+            newestOnTop: true,
+            positionClass: "toastr-top-right",
+            timeOut: 3500,
         };
         toastr[type](message);
     }
