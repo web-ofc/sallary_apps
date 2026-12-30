@@ -108,26 +108,26 @@
             <!--begin::Summary Cards-->
             <div class="row g-5 mb-5">
                 <div class="col-md-4">
-                    <div class="card summary-card border border-primary">
+                    <div class="card summary-card border border-warning" style="cursor:pointer;" onclick="setStatusFilter('pending')" title="Klik untuk filter data Pending">
                         <div class="card-body text-center">
-                            <i class="ki-duotone ki-calendar fs-3tx text-primary mb-3">
+                            <i class="ki-duotone ki-calendar fs-3tx text-warning mb-3">
                                 <span class="path1"></span>
                                 <span class="path2"></span>
                             </i>
-                            <div class="fs-2x fw-bold text-primary" id="pendingCount">{{ $pendingCount }}</div>
-                            <div class="text-gray-600 mt-2">Data Pending Perhitungan</div>
+                            <div class="fs-2x fw-bold text-warning" id="pendingCount">{{ $pendingCount }}</div>
+                            <div class="text-gray-600 mt-2">Pending (Belum Dihitung)</div>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card summary-card border border-success">
+                    <div class="card summary-card border border-success" style="cursor:pointer;" onclick="setStatusFilter('calculated')" title="Klik untuk filter data Sudah Dihitung">
                         <div class="card-body text-center">
                             <i class="ki-duotone ki-check-circle fs-3tx text-success mb-3">
                                 <span class="path1"></span>
                                 <span class="path2"></span>
                             </i>
-                            <div class="fs-2x fw-bold text-success" id="calculatedCount">0</div>
-                            <div class="text-gray-600 mt-2">Berhasil Dihitung</div>
+                            <div class="fs-2x fw-bold text-success" id="calculatedCount">{{ $calculatedCount }}</div>
+                            <div class="text-gray-600 mt-2">Sudah Dihitung</div>
                         </div>
                     </div>
                 </div>
@@ -155,6 +155,14 @@
                     </div>
                     <div class="card-toolbar">
                         <div class="d-flex gap-2">
+                            <!--begin::Filter Status-->
+                            <select id="filter-status" class="form-select form-select-solid w-200px">
+                                <option value="">Semua Status</option>
+                                <option value="pending">Pending (Belum Dihitung)</option>
+                                <option value="calculated">Sudah Dihitung</option>
+                            </select>
+                            <!--end::Filter Status-->
+
                             <!--begin::Filter Tahun-->
                             <select id="filter-year" class="form-select form-select-solid w-150px">
                                 <option value="">Semua Tahun</option>
@@ -617,7 +625,7 @@ function generateColumns(brackets) {
     
     // 35. Status (Pending/Sudah Dihitung)
     columns.push({
-        data: 'status',
+        data: 'calc_status',
         className: 'text-center',
         render: function(data) {
             if (data === 'calculated') {
@@ -686,6 +694,13 @@ $(document).ready(function() {
         });
     });
     
+    // Filter status change
+    $('#filter-status').on('change', function() {
+        if (table) {
+            table.ajax.reload();
+        }
+    });
+
     // View detail handler
     $(document).on('click', '.view-detail', function(e) {
         e.preventDefault();
@@ -712,6 +727,14 @@ function initializeDataTable() {
             },
             data: function(d) {
                 d.year = $('#filter-year').val();
+                d.status_filter = $('#filter-status').val();
+            },
+            dataSrc: function(json) {
+                if (json.summary) {
+                    $('#pendingCount').text(json.summary.pending);
+                    $('#calculatedCount').text(json.summary.calculated);
+                }
+                return json.data;
             }
         },
         columns: columns,
@@ -733,6 +756,10 @@ function initializeDataTable() {
             }
         }
     });
+}
+
+function setStatusFilter(status) {
+    $('#filter-status').val(status).trigger('change');
 }
 
 function calculateAll() {

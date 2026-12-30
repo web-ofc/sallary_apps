@@ -28,16 +28,22 @@ class PayrollAnnualController extends Controller
      */
     public function index()
     {
-        // Ambil summary data yang pending
+        // Ambil summary data pending (pph_21 NULL) vs sudah dihitung (pph_21 NOT NULL)
         $pendingCount = Payroll::where('is_last_period', 1)
             ->where('is_released', 0)
+            ->whereNull('pph_21')
+            ->count();
+
+        $calculatedCount = Payroll::where('is_last_period', 1)
+            ->where('is_released', 0)
+            ->whereNotNull('pph_21')
             ->count();
         
         // ✅ TAMBAHKAN: Ambil bracket info untuk tahun sekarang
         $currentYear = date('Y');
         $bracketHeaders = $this->pph21Service->formatBracketHeaderInfo("{$currentYear}-12-31");
         
-        return view('dashboard.dashboard-admin.payrolls.calculate-annual', compact('pendingCount', 'bracketHeaders'));
+        return view('dashboard.dashboard-admin.payrolls.calculate-annual', compact('pendingCount', 'calculatedCount', 'bracketHeaders'));
     }
     
     /**
@@ -68,7 +74,7 @@ class PayrollAnnualController extends Controller
                     'k.nik as karyawan_nik',
                     'c.company_name'
                 )
-                ->whereExists(function($subQuery) {
+                ->whereExists(function($subQuery) use ($request) {
                     $subQuery->select(DB::raw(1))
                         ->from('payrolls')
                         ->whereColumn('payrolls.karyawan_id', 'pkm.karyawan_id')
@@ -77,12 +83,26 @@ class PayrollAnnualController extends Controller
                         ->whereRaw('YEAR(STR_TO_DATE(CONCAT(payrolls.periode, "-01"), "%Y-%m-%d")) = pkm.periode')
                         ->where('payrolls.is_last_period', 1)
                         ->where('payrolls.is_released', 0);
+
+                    if ($request->status_filter === 'pending') {
+                        $subQuery->whereNull('payrolls.pph_21');
+                    } elseif ($request->status_filter === 'calculated') {
+                        $subQuery->whereNotNull('payrolls.pph_21');
+                    }
                 });
             
             // ✅ FILTER BY YEAR (jika ada)
             if ($request->filled('year')) {
                 $query->where('pkm.periode', $request->year);
             }
+
+            // Summary counts (mengikuti filter tahun)
+            $summaryBase = Payroll::where('is_last_period', 1)->where('is_released', 0);
+            if ($request->filled('year')) {
+                $summaryBase->whereRaw('YEAR(STR_TO_DATE(CONCAT(periode, "-01"), "%Y-%m-%d")) = ?', [$request->year]);
+            }
+            $summaryPending = (clone $summaryBase)->whereNull('pph_21')->count();
+            $summaryCalculated = (clone $summaryBase)->whereNotNull('pph_21')->count();
             
             return DataTables::of($query)
                 ->addColumn('pph21_masa', function($row) {
@@ -137,7 +157,7 @@ class PayrollAnnualController extends Controller
                 ->addColumn('bracket_5_pph21', function($row) {
                     return $this->calculateBracketData($row, 5)['pph21'];
                 })
-                ->addColumn('status', function($row) {
+                ->addColumn('calc_status', function($row) {
                     $hasCalculated = DB::table('payrolls')
                         ->where('karyawan_id', $row->karyawan_id)
                         ->where('company_id', $row->company_id)
@@ -207,6 +227,10 @@ class PayrollAnnualController extends Controller
                     return $row->besaran_ptkp;
                 })
                 ->rawColumns(['action'])
+                ->with('summary', [
+                    'pending' => $summaryPending,
+                    'calculated' => $summaryCalculated,
+                ])
                 ->make(true);
                 
         } catch (\Exception $e) {
