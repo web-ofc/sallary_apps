@@ -399,6 +399,162 @@
     .pl-dt-footer .pagination {
         margin: 0 !important;
     }
+
+    /* Corporate Modal Styling */
+    .pl-modal .modal-content {
+        border: 1px solid var(--pl-border);
+        border-radius: 10px;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16);
+        overflow: hidden;
+    }
+    .pl-modal .modal-header {
+        background: #fafbfc;
+        border-bottom: 1px solid var(--pl-border);
+        padding: 14px 22px;
+    }
+    .pl-modal .modal-title {
+        font-size: 15.5px;
+        font-weight: 700;
+        color: var(--pl-ink);
+        letter-spacing: -0.01em;
+    }
+    .pl-modal .modal-body {
+        padding: 20px 22px;
+        background: var(--pl-surface);
+    }
+    .pl-modal .modal-footer {
+        background: #fafbfc;
+        border-top: 1px solid var(--pl-border);
+        padding: 10px 22px;
+    }
+    .pl-detail-identity {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-bottom: 14px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid var(--pl-border);
+    }
+    .pl-detail-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--pl-ink);
+    }
+    .pl-detail-meta {
+        font-size: 12px;
+        color: var(--pl-muted);
+        margin-top: 2px;
+    }
+    .pl-detail-kpis {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border: 1px solid var(--pl-border);
+        border-radius: 7px;
+        overflow: hidden;
+        margin-bottom: 18px;
+        background: #fafbfc;
+    }
+    @media (max-width: 767px) {
+        .pl-detail-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .pl-detail-kpi {
+        padding: 11px 14px;
+        border-right: 1px solid var(--pl-border);
+    }
+    .pl-detail-kpi:last-child { border-right: 0; }
+    .pl-detail-kpi-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--pl-muted);
+        margin-bottom: 3px;
+    }
+    .pl-detail-kpi-val {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--pl-ink);
+        font-variant-numeric: tabular-nums;
+    }
+    .pl-detail-kpi-sub {
+        font-size: 11px;
+        margin-top: 2px;
+        font-variant-numeric: tabular-nums;
+    }
+    .pl-section-head {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--pl-navy);
+        padding-bottom: 6px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid var(--pl-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .pl-kv-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+        font-size: 12.5px;
+    }
+    .pl-kv-table td {
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--pl-border-soft);
+        vertical-align: middle;
+    }
+    .pl-kv-table td:first-child {
+        color: var(--pl-muted);
+    }
+    .pl-kv-table td:last-child {
+        text-align: right;
+        color: var(--pl-ink);
+        font-weight: 500;
+        white-space: nowrap;
+    }
+    .pl-kv-table tr.is-total td {
+        background: #f5f8fc;
+        color: var(--pl-navy);
+        font-weight: 700;
+        border-top: 1px solid var(--pl-border);
+        border-bottom: 1px solid var(--pl-border);
+    }
+    .pl-kv-table tr.is-final td {
+        background: #f3faf5;
+        color: var(--pl-green);
+        font-weight: 700;
+        border-top: 1px solid var(--pl-border);
+        border-bottom: 1px solid var(--pl-border);
+    }
+    .pl-bracket-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid var(--pl-border);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+    .pl-bracket-table th {
+        background: #f8fafc;
+        color: #334155;
+        font-weight: 600;
+        padding: 7px 12px;
+        border-bottom: 1px solid var(--pl-border);
+        border-right: 1px solid var(--pl-border-soft);
+    }
+    .pl-bracket-table td {
+        padding: 7px 12px;
+        border-bottom: 1px solid var(--pl-border-soft);
+        border-right: 1px solid var(--pl-border-soft);
+    }
+    .pl-bracket-table tr.is-inactive td {
+        color: var(--pl-faint);
+    }
+    .pl-bracket-table tr.is-total td {
+        background: #f5f8fc;
+        color: var(--pl-navy);
+        font-weight: 700;
+        border-top: 1px solid var(--pl-border);
+    }
 </style>
 @endpush
 
@@ -526,20 +682,18 @@
 </div>
 
 <!--begin::Modal Detail-->
-<div class="modal fade" id="modal-detail" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered mw-900px">
+<div class="modal fade pl-modal" id="modal-detail" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 class="fw-bold">Detail Perhitungan PPh 21 Tahunan</h2>
-                <div class="btn btn-icon btn-sm btn-active-icon-primary" data-bs-dismiss="modal">
-                    <i class="ki-duotone ki-cross fs-1">
-                        <span class="path1"></span>
-                        <span class="path2"></span>
-                    </i>
-                </div>
+                <h5 class="modal-title">Rincian Perhitungan PPh 21 Tahunan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
-            <div class="modal-body scroll-y mx-5 mx-xl-15 my-7">
+            <div class="modal-body">
                 <div id="detail-content"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="pl-btn-ghost" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
@@ -547,25 +701,25 @@
 <!--end::Modal Detail-->
 
 <!--begin::Modal Progress-->
-<div class="modal fade" id="progressModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+<div class="modal fade pl-modal" id="progressModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Menghitung PPh21 Tahunan</h5>
+                <h5 class="modal-title">Memproses Perhitungan PPh 21 Tahunan</h5>
             </div>
             <div class="modal-body text-center py-5">
-                <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+                <div class="spinner-border mb-3" role="status" style="width: 2.5rem; height: 2.5rem; color: var(--pl-navy);">
                     <span class="visually-hidden">Loading...</span>
                 </div>
-                <div class="fs-5 mb-2" id="progressText">Memproses data...</div>
-                <div class="text-muted" id="progressDetail">Mohon tunggu</div>
-                
-                <div class="progress mt-4" style="height: 20px;">
-                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
-                         id="progressBar" 
-                         role="progressbar" 
-                         style="width: 0%">
-                        <span id="progressPercent">0%</span>
+                <div class="fw-semibold fs-6 text-gray-900 mb-1" id="progressText">Memproses data...</div>
+                <div class="text-muted fs-7" id="progressDetail">Mohon tunggu</div>
+
+                <div class="progress mt-4" style="height: 10px; background: #edf0f4; border-radius: 99px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated"
+                         id="progressBar"
+                         role="progressbar"
+                         style="width: 0%; background: var(--pl-navy);">
+                        <span id="progressPercent" class="visually-hidden">0%</span>
                     </div>
                 </div>
             </div>
@@ -575,104 +729,99 @@
 <!--end::Modal Progress-->
 
 <!--begin::Modal Panduan Rumus Kolom-->
-<div class="modal fade" id="formulaGuideModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade pl-modal" id="formulaGuideModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold">
-                    <i class="fas fa-book-open text-info me-2"></i>Panduan Sumber Kolom &amp; Rumus PPh 21 Tahunan
-                </h5>
+                <h5 class="modal-title">Panduan Sumber Kolom &amp; Rumus PPh 21 Tahunan</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <div class="modal-body">
-                <div class="alert alert-light-info d-flex align-items-center mb-5 py-3">
-                    <i class="fas fa-info-circle text-info fs-3 me-3"></i>
-                    <div class="fs-7">
-                        Semua angka di bawah berasal dari akumulasi 1 tahun (<code>periode_karyawan_masa_jabatans</code>) per kombinasi
-                        <strong>Tahun + Karyawan + Company + Salary Type</strong>. Kamu juga bisa arahkan kursor (<em>hover</em>) ke judul kolom di tabel untuk melihat rumusnya secara cepat.
-                    </div>
+                <div class="fs-7 text-muted mb-4 pb-3" style="border-bottom: 1px solid var(--pl-border);">
+                    Semua angka di bawah berasal dari akumulasi 1 tahun (<code>periode_karyawan_masa_jabatans</code>) per kombinasi
+                    <strong class="text-gray-800">Tahun + Karyawan + Perusahaan + Tipe Gaji</strong>. Arahkan kursor ke judul kolom di tabel untuk melihat rumusnya secara cepat.
                 </div>
 
-                <h6 class="fw-bold text-primary mb-2">1. Komponen Penghasilan Bruto</h6>
+                <div class="pl-section-head">1. Komponen Penghasilan Bruto</div>
                 <div class="table-responsive mb-5">
-                    <table class="table table-sm table-bordered table-row-dashed align-middle fs-7">
-                        <thead class="table-light">
+                    <table class="pl-bracket-table">
+                        <thead>
                             <tr>
                                 <th style="width: 22%;">Kolom</th>
                                 <th>Sumber dari Tabel <code>payrolls</code> / Rumus</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr><td class="fw-bold">Salary</td><td><code>SUM(gaji_pokok + monthly_kpi + rapel)</code></td></tr>
-                            <tr><td class="fw-bold">Overtime</td><td><code>SUM(overtime)</code></td></tr>
-                            <tr><td class="fw-bold">Tunjangan</td><td><code>SUM(insentif_sholat + monthly_bonus + tunjangan_pulsa + tunjangan_kehadiran + tunjangan_transport + tunjangan_lainnya)</code></td></tr>
-                            <tr><td class="fw-bold">Tunj PPh21 Masa</td><td>Jika <code>salary_type = nett</code> &amp; <code>is_last_period = 0</code>: <code>SUM(pph_21)</code> &nbsp;<span class="text-muted">(gross = 0)</span></td></tr>
-                            <tr><td class="fw-bold">Tunj PPh21 Akhir</td><td>Jika <code>salary_type = nett</code> &amp; <code>is_last_period = 1</code>: <code>SUM(pph_21)</code> &nbsp;<span class="text-muted">(gross = 0)</span></td></tr>
-                            <tr><td class="fw-bold">Tunj Asuransi</td><td>Jika <code>salary_type = nett</code>: <code>SUM(bpjs_tk_jht_2_percent + bpjs_tk_jp_1_percent + bpjs_kes_1_percent)</code> &nbsp;<span class="text-muted">(gross = 0)</span></td></tr>
-                            <tr><td class="fw-bold">Natura</td><td><code>SUM(medical_reimbursement)</code></td></tr>
-                            <tr><td class="fw-bold">BPJS Asuransi</td><td><code>SUM(bpjs_tk_jkk_0_24_percent + bpjs_tk_jkm_0_3_percent + bpjs_kes_4_percent)</code></td></tr>
-                            <tr><td class="fw-bold">THR &amp; Bonus</td><td><code>SUM(yearly_bonus + thr + other + glh + lm + lainnya)</code></td></tr>
-                            <tr class="table-primary">
-                                <td class="fw-bold">Total Bruto</td>
+                            <tr><td class="fw-semibold text-gray-800">Salary</td><td><code>SUM(gaji_pokok + monthly_kpi + rapel)</code></td></tr>
+                            <tr><td class="fw-semibold text-gray-800">Overtime</td><td><code>SUM(overtime)</code></td></tr>
+                            <tr><td class="fw-semibold text-gray-800">Tunjangan</td><td><code>SUM(insentif_sholat + monthly_bonus + tunjangan_pulsa + tunjangan_kehadiran + tunjangan_transport + tunjangan_lainnya)</code></td></tr>
+                            <tr><td class="fw-semibold text-gray-800">Tunj. PPh21 Masa</td><td>Jika <code>Nett</code> &amp; <code>is_last_period = 0</code>: <code>SUM(pph_21)</code> <span class="text-muted">(Gross = 0)</span></td></tr>
+                            <tr><td class="fw-semibold text-gray-800">Tunj. PPh21 Akhir</td><td>Jika <code>Nett</code> &amp; <code>is_last_period = 1</code>: <code>SUM(pph_21)</code> <span class="text-muted">(Gross = 0)</span></td></tr>
+                            <tr><td class="fw-semibold text-gray-800">Tunj. Asuransi</td><td>Jika <code>Nett</code>: <code>SUM(bpjs_tk_jht_2_percent + bpjs_tk_jp_1_percent + bpjs_kes_1_percent)</code> <span class="text-muted">(Gross = 0)</span></td></tr>
+                            <tr><td class="fw-semibold text-gray-800">Natura</td><td><code>SUM(medical_reimbursement)</code></td></tr>
+                            <tr><td class="fw-semibold text-gray-800">BPJS Asuransi</td><td><code>SUM(bpjs_tk_jkk_0_24_percent + bpjs_tk_jkm_0_3_percent + bpjs_kes_4_percent)</code></td></tr>
+                            <tr><td class="fw-semibold text-gray-800">THR &amp; Bonus</td><td><code>SUM(yearly_bonus + thr + other + glh + lm + lainnya)</code></td></tr>
+                            <tr class="is-total">
+                                <td>Total Bruto</td>
                                 <td>
-                                    <code>Salary + Overtime + Tunjangan + Natura + Tunj PPh21 Masa + Tunj PPh21 Akhir + Tunj Asuransi + BPJS Asuransi + THR &amp; Bonus</code>
-                                    <br><span class="text-danger fw-semibold">+ <code>SUM(ca_kehadiran)</code> khusus periode <code>&gt;= 2026-11</code></span>
-                                    <span class="text-muted">(nilai <code>ca_kehadiran</code> negatif sehingga mengurangi bruto)</span>
+                                    <code>Salary + Overtime + Tunjangan + Natura + Tunj. PPh21 (Masa + Akhir) + Tunj. Asuransi + BPJS Asuransi + THR &amp; Bonus</code>
+                                    <br><span style="color: var(--pl-red);">+ <code>SUM(ca_kehadiran)</code> khusus periode <code>&gt;= 2026-11</code></span>
+                                    <span class="fw-normal text-muted">(nilai negatif sehingga mengurangi bruto)</span>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
-                <h6 class="fw-bold text-primary mb-2">2. Pengurang &amp; Penghasilan Kena Pajak (PKP)</h6>
+                <div class="pl-section-head">2. Pengurang &amp; Penghasilan Kena Pajak (PKP)</div>
                 <div class="table-responsive mb-5">
-                    <table class="table table-sm table-bordered table-row-dashed align-middle fs-7">
-                        <thead class="table-light">
+                    <table class="pl-bracket-table">
+                        <thead>
                             <tr>
                                 <th style="width: 22%;">Kolom</th>
                                 <th>Sumber / Rumus</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr><td class="fw-bold">Masa Jabatan</td><td><code>COUNT(id)</code> — jumlah bulan payroll karyawan pada tahun tersebut</td></tr>
-                            <tr><td class="fw-bold">Premi Asuransi</td><td><code>GROSS</code>: <code>SUM(bpjs_tenaga_kerja)</code> &nbsp;|&nbsp; <code>NETT</code>: <code>SUM(bpjs_tenaga_kerja - bpjs_tk_jht_2_percent - bpjs_tk_jp_1_percent)</code> &nbsp;<span class="text-muted">(bernilai negatif, menjadi pengurang PKP)</span></td></tr>
-                            <tr><td class="fw-bold">Biaya Jabatan</td><td><code>ROUND(LEAST(Total Bruto / Masa Jabatan, 10.000.000) * 5% * Masa Jabatan)</code> &nbsp;<span class="text-muted">(maks Rp 500.000/bulan)</span></td></tr>
-                            <tr><td class="fw-bold">Status PTKP &amp; PTKP</td><td>Diambil dari <code>karyawan_ptkp_histories</code> (sesuai tahun) &rarr; <code>list_ptkps.besaran_ptkp</code></td></tr>
-                            <tr class="table-warning">
-                                <td class="fw-bold">PKP</td>
-                                <td><code>MAX(0, FLOOR((Total Bruto - Biaya Jabatan + Premi Asuransi - PTKP) / 1000) * 1000)</code> &nbsp;<span class="text-muted">(Premi Asuransi negatif sehingga mengurangi PKP; dibulatkan ke bawah ribuan)</span></td>
+                            <tr><td class="fw-semibold text-gray-800">Masa Kerja</td><td><code>COUNT(id)</code> &mdash; jumlah bulan payroll karyawan pada tahun tersebut</td></tr>
+                            <tr><td class="fw-semibold text-gray-800">Premi Asuransi</td><td><code>Gross</code>: <code>SUM(bpjs_tenaga_kerja)</code> &nbsp;|&nbsp; <code>Nett</code>: <code>SUM(bpjs_tenaga_kerja - bpjs_tk_jht_2_percent - bpjs_tk_jp_1_percent)</code> <span class="text-muted">(negatif, pengurang PKP)</span></td></tr>
+                            <tr><td class="fw-semibold text-gray-800">Biaya Jabatan</td><td><code>ROUND(LEAST(Total Bruto / Masa Kerja, 10.000.000) * 5% * Masa Kerja)</code> <span class="text-muted">(maks Rp 500.000/bulan)</span></td></tr>
+                            <tr><td class="fw-semibold text-gray-800">PTKP Status &amp; PTKP</td><td>Diambil dari <code>karyawan_ptkp_histories</code> (sesuai tahun) &rarr; <code>list_ptkps.besaran_ptkp</code></td></tr>
+                            <tr class="is-total">
+                                <td>PKP</td>
+                                <td><code>MAX(0, FLOOR((Total Bruto - Biaya Jabatan + Premi Asuransi - PTKP) / 1000) * 1000)</code> <span class="fw-normal text-muted">(dibulatkan ke bawah ribuan)</span></td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
-                <h6 class="fw-bold text-primary mb-2">3. Perhitungan PPh 21</h6>
+                <div class="pl-section-head">3. Perhitungan PPh 21</div>
                 <div class="table-responsive">
-                    <table class="table table-sm table-bordered table-row-dashed align-middle fs-7 mb-0">
-                        <thead class="table-light">
+                    <table class="pl-bracket-table">
+                        <thead>
                             <tr>
                                 <th style="width: 22%;">Kolom</th>
                                 <th>Rumus</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr><td class="fw-bold">PKP &amp; Pajak per Bracket</td><td>Pemecahan <strong>PKP</strong> ke lapisan tarif Pasal 17 (<code>pph21_tax_brackets</code>: 5%, 15%, 25%, 30%, 35%)</td></tr>
-                            <tr><td class="fw-bold">PPh 21 Tahunan</td><td>Total penjumlahan <strong>Pajak per Bracket</strong></td></tr>
-                            <tr><td class="fw-bold">PPh 21 Masa</td><td>Total PPh 21 yang sudah dipotong/dibayar pada bulan Jan&ndash;Nov (<code>is_last_period = 0</code>)</td></tr>
+                            <tr><td class="fw-semibold text-gray-800">PKP &amp; Pajak per Bracket</td><td>Pemecahan <strong>PKP</strong> ke lapisan tarif Pasal 17 (<code>pph21_tax_brackets</code>: 5%, 15%, 25%, 30%, 35%)</td></tr>
+                            <tr><td class="fw-semibold text-gray-800">PPh 21 Tahunan</td><td>Total penjumlahan <strong>Pajak per Bracket</strong></td></tr>
+                            <tr><td class="fw-semibold text-gray-800">PPh 21 Masa</td><td>Total PPh 21 yang sudah dipotong/dibayar pada bulan Jan&ndash;Nov (<code>is_last_period = 0</code>)</td></tr>
                             <tr>
-                                <td class="fw-bold">Selisih PPh 21 (Asli)</td>
-                                <td><code>PPh 21 Tahunan - PPh 21 Masa</code> &nbsp;<span class="text-muted">(nilai asli tanpa di-0-kan; angka minus = Lebih Bayar)</span></td>
+                                <td class="fw-semibold text-gray-800">Selisih PPh 21</td>
+                                <td><code>PPh 21 Tahunan - PPh 21 Masa</code> <span class="text-muted">(nilai asli tanpa di-0-kan; angka minus = Lebih Bayar)</span></td>
                             </tr>
-                            <tr class="table-success">
-                                <td class="fw-bold">PPh 21 Akhir</td>
-                                <td><code>MAX(0, PPh 21 Tahunan - PPh 21 Masa)</code> &nbsp;<span class="text-muted">(di-0-kan jika lebih bayar, disimpan ke periode akhir <code>is_last_period = 1</code>)</span></td>
+                            <tr class="is-total">
+                                <td>PPh 21 Akhir</td>
+                                <td><code>MAX(0, PPh 21 Tahunan - PPh 21 Masa)</code> <span class="fw-normal text-muted">(di-0-kan jika lebih bayar, disimpan ke periode akhir)</span></td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="pl-btn-ghost" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
@@ -1280,161 +1429,131 @@ function showDetail(karyawanId, companyId, salaryType, periode) {
             periode: periode
         },
         success: function(data) {
-            let html = `
-                <div class="table-responsive">
-                    <table class="table table-row-bordered">
-                        <tr>
-                            <td class="fw-bold">Nama Karyawan</td>
-                            <td>${data.karyawan_nama}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">NIK</td>
-                            <td>${data.karyawan_nik || '-'}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">Perusahaan</td>
-                            <td>${data.company_name}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">Periode</td>
-                            <td>${data.periode}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">Salary Type</td>
-                            <td class=""><span class="badge badge-light-${data.salary_type === 'gross' ? 'primary' : 'success'}">${data.salary_type.toUpperCase()}</span></td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold ">Salary</td>
-                            <td class="">${formatRupiah(data.salary)}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold ">Overtime</td>
-                            <td class="">${formatRupiah(data.overtime)}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold ">Tunjangan</td>
-                            <td class="">${formatRupiah(data.tunjangan)}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold ">Tunj PPh21 Masa</td>
-                            <td class="">${formatRupiah(data.tunj_pph_21)}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold ">Tunj PPh21 Akhir</td>
-                            <td class="">${formatRupiah(data.tunj_pph21_akhir)}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold ">Tunjangan Asuransi</td>
-                            <td class="">${formatRupiah(data.tunjangan_asuransi)}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold ">Natura</td>
-                            <td class="">${formatRupiah(data.natura)}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold ">BPJS Asuransi</td>
-                            <td class="">${formatRupiah(data.bpjs_asuransi)}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold ">THR & Bonus</td>
-                            <td class="">${formatRupiah(data.thr_bonus)}</td>
-                        </tr>
-                        <tr class="table-light">
-                            <td class="fw-bold">Total Bruto</td>
-                            <td class=" fw-bold">${formatRupiah(data.total_bruto)}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">Masa Jabatan</td>
-                            <td class="">${data.masa_jabatan} bulan</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold ">Premi Asuransi</td>
-                            <td class="">${formatRupiah(data.premi_asuransi)}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold ">Biaya Jabatan (5%)</td>
-                            <td class="">${formatRupiah(data.biaya_jabatan)}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">Status PTKP</td>
-                            <td class="">${data.status || '-'}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">PTKP</td>
-                            <td class="">${formatRupiah(data.besaran_ptkp)}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">PKP</td>
-                            <td class="">${formatRupiah(data.pkp)}</td>
-                        </tr>
-                        <tr class="table-success">
-                            <td class="fw-bold">PPh21 Tahunan</td>
-                            <td class=" fw-bold">${formatRupiah(data.pph21_tahunan)}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">PPh21 Masa</td>
-                            <td class="">${formatRupiah(data.pph21_masa)}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">Selisih PPh21 (Lebih/Kurang Bayar)</td>
-                            <td class="${Number(data.pph21_selisih || 0) < 0 ? 'text-danger fw-bold' : 'fw-semibold'}">${formatRupiah(data.pph21_selisih)}</td>
-                        </tr>
-                        <tr class="table-primary">
-                            <td class="fw-bold">PPh21 Akhir</td>
-                            <td class=" fw-bold">${formatRupiah(data.pph21_akhir)}</td>
-                        </tr>
-                    </table>
+            const selisihVal = Number(data.pph21_selisih || 0);
+            const periodLabel = data.period_date
+                ? new Date(data.period_date).toLocaleDateString('id-ID', { year: 'numeric', month: 'long' })
+                : '-';
+            const typeTag = data.salary_type === 'nett'
+                ? '<span class="pl-type-tag is-nett">Nett</span>'
+                : '<span class="pl-type-tag">Gross</span>';
 
-                    <h5 class="mt-8 mb-4">Breakdown PPh 21 per Bracket:</h5>
-                    <div class="alert alert-info d-flex align-items-center mb-4">
-                        <i class="ki-duotone ki-information-5 fs-2tx text-info me-4">
-                            <span class="path1"></span>
-                            <span class="path2"></span>
-                            <span class="path3"></span>
-                        </i>
-                        <div class="d-flex flex-column">
-                            <h5 class="mb-1">Periode Berlaku: ${data.period_date ? new Date(data.period_date).toLocaleDateString('id-ID', { year: 'numeric', month: 'long' }) : '-'}</h5>
+            let html = `
+                <div class="pl-detail-identity">
+                    <div>
+                        <div class="pl-detail-name">${data.karyawan_nama}</div>
+                        <div class="pl-detail-meta">
+                            ${data.company_name || '-'} &bull; NIK: ${data.karyawan_nik || '-'} &bull; Tahun ${data.periode} (${data.masa_jabatan} bulan)
                         </div>
                     </div>
-                    <table class="table table-row-bordered">
+                    <div class="d-flex align-items-center gap-2">
+                        ${typeTag}
+                        <span class="pl-type-tag">PTKP ${data.status || '-'}</span>
+                    </div>
+                </div>
+
+                <div class="pl-detail-kpis">
+                    <div class="pl-detail-kpi">
+                        <div class="pl-detail-kpi-label">Total Bruto</div>
+                        <div class="pl-detail-kpi-val">${formatRupiah(data.total_bruto)}</div>
+                    </div>
+                    <div class="pl-detail-kpi">
+                        <div class="pl-detail-kpi-label">PKP Setahun</div>
+                        <div class="pl-detail-kpi-val">${formatRupiah(data.pkp)}</div>
+                    </div>
+                    <div class="pl-detail-kpi">
+                        <div class="pl-detail-kpi-label">PPh 21 Tahunan</div>
+                        <div class="pl-detail-kpi-val" style="color: var(--pl-navy);">${formatRupiah(data.pph21_tahunan)}</div>
+                        <div class="pl-detail-kpi-sub text-muted">Masa Jan&ndash;Nov: ${formatRupiah(data.pph21_masa)}</div>
+                    </div>
+                    <div class="pl-detail-kpi">
+                        <div class="pl-detail-kpi-label">PPh 21 Akhir</div>
+                        <div class="pl-detail-kpi-val" style="color: var(--pl-green);">${formatRupiah(data.pph21_akhir)}</div>
+                        <div class="pl-detail-kpi-sub" style="color: ${selisihVal < 0 ? 'var(--pl-red)' : 'var(--pl-muted)'};">
+                            Selisih: ${formatRupiah(selisihVal)}${selisihVal < 0 ? ' (Lebih Bayar)' : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-5">
+                    <div class="col-md-6">
+                        <div class="pl-section-head"><span>Komponen Penghasilan Bruto</span></div>
+                        <table class="pl-kv-table">
+                            <tr><td>Salary (Pokok + KPI + Rapel)</td><td>${formatRupiahCell(data.salary)}</td></tr>
+                            <tr><td>Overtime</td><td>${formatRupiahCell(data.overtime)}</td></tr>
+                            <tr><td>Tunjangan</td><td>${formatRupiahCell(data.tunjangan)}</td></tr>
+                            <tr><td>Tunj. PPh 21 Masa</td><td>${formatRupiahCell(data.tunj_pph_21)}</td></tr>
+                            <tr><td>Tunj. PPh 21 Akhir</td><td>${formatRupiahCell(data.tunj_pph21_akhir)}</td></tr>
+                            <tr><td>Tunjangan Asuransi</td><td>${formatRupiahCell(data.tunjangan_asuransi)}</td></tr>
+                            <tr><td>Natura (Medical)</td><td>${formatRupiahCell(data.natura)}</td></tr>
+                            <tr><td>BPJS Asuransi</td><td>${formatRupiahCell(data.bpjs_asuransi)}</td></tr>
+                            <tr><td>THR &amp; Bonus</td><td>${formatRupiahCell(data.thr_bonus)}</td></tr>
+                            <tr class="is-total"><td>Total Bruto</td><td>${formatRupiah(data.total_bruto)}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="pl-section-head"><span>Pengurang, PKP &amp; Rekap Pajak</span></div>
+                        <table class="pl-kv-table">
+                            <tr><td>Masa Kerja</td><td>${data.masa_jabatan} bulan</td></tr>
+                            <tr><td>Premi Asuransi</td><td>${formatRupiahCell(data.premi_asuransi)}</td></tr>
+                            <tr><td>Biaya Jabatan (5%)</td><td>${formatRupiahCell(data.biaya_jabatan)}</td></tr>
+                            <tr><td>PTKP (${data.status || '-'})</td><td>${formatRupiahCell(data.besaran_ptkp)}</td></tr>
+                            <tr class="is-total"><td>Penghasilan Kena Pajak (PKP)</td><td>${formatRupiah(data.pkp)}</td></tr>
+                            <tr><td>PPh 21 Tahunan (Pasal 17)</td><td class="fw-semibold">${formatRupiah(data.pph21_tahunan)}</td></tr>
+                            <tr><td>PPh 21 Masa (Jan&ndash;Nov)</td><td>${formatRupiahCell(data.pph21_masa)}</td></tr>
+                            <tr>
+                                <td>Selisih (Lebih / Kurang Bayar)</td>
+                                <td style="${selisihVal < 0 ? 'color:var(--pl-red); font-weight:700;' : 'font-weight:600;'}">${formatRupiah(selisihVal)}</td>
+                            </tr>
+                            <tr class="is-final"><td>PPh 21 Akhir (Disimpan)</td><td>${formatRupiah(data.pph21_akhir)}</td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="pl-section-head">
+                    <span>Breakdown Tarif Progresif Pasal 17</span>
+                    <span class="fw-normal text-muted">Berlaku: ${periodLabel}</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="pl-bracket-table">
                         <thead>
-                            <tr class="fw-bold">
-                                <th>Bracket</th>
-                                <th class="text-center">PKP</th>
-                                <th class="text-center">Rate</th>
-                                <th class="text-center">PPh 21</th>
-                                <th class="text-center">Periode Berlaku</th>
+                            <tr>
+                                <th>Lapisan PKP</th>
+                                <th class="text-end">PKP Terkena</th>
+                                <th class="text-center">Tarif</th>
+                                <th class="text-end">PPh 21</th>
+                                <th class="text-center">Masa Berlaku</th>
                             </tr>
                         </thead>
                         <tbody>
             `;
-            
-            data.bracket_details.forEach((bracket, index) => {
+
+            data.bracket_details.forEach((bracket) => {
                 const startDate = bracket.effective_start_date ? new Date(bracket.effective_start_date).toLocaleDateString('id-ID', { year: 'numeric', month: 'short' }) : '-';
                 const endDate = bracket.effective_end_date ? new Date(bracket.effective_end_date).toLocaleDateString('id-ID', { year: 'numeric', month: 'short' }) : 'Sekarang';
-                
+                const active = bracket.pkp_in_bracket > 0;
+
                 html += `
-                    <tr ${bracket.pkp_in_bracket > 0 ? '' : 'class="text-muted"'}>
+                    <tr class="${active ? '' : 'is-inactive'}">
                         <td>${bracket.description || `Bracket ${bracket.order_index}`}</td>
-                        <td class="text-center">${bracket.pkp_in_bracket > 0 ? formatRupiah(bracket.pkp_in_bracket) : '-'}</td>
+                        <td class="text-end">${active ? formatRupiah(bracket.pkp_in_bracket) : '-'}</td>
                         <td class="text-center">${bracket.rate_percent}%</td>
-                        <td class="text-center">${bracket.pkp_in_bracket > 0 ? formatRupiah(bracket.pph21_in_bracket) : '-'}</td>
-                        <td class="text-center"><small>${startDate} - ${endDate}</small></td>
+                        <td class="text-end ${active ? 'fw-semibold' : ''}">${active ? formatRupiah(bracket.pph21_in_bracket) : '-'}</td>
+                        <td class="text-center text-muted">${startDate} &ndash; ${endDate}</td>
                     </tr>
                 `;
             });
-            
+
             html += `
-                            <tr class="table-success">
-                                <td colspan="3" class="fw-bold">Total PPh 21 Tahunan</td>
-                                <td class="text-center fw-bold">${formatRupiah(data.pph21_tahunan)}</td>
+                            <tr class="is-total">
+                                <td colspan="3">Total PPh 21 Tahunan</td>
+                                <td class="text-end">${formatRupiah(data.pph21_tahunan)}</td>
                                 <td></td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
             `;
-            
+
             $('#detail-content').html(html);
             $('#modal-detail').modal('show');
         },
