@@ -24,7 +24,7 @@ $(document).ready(function () {
     // UTILITY
     // ========================================
     function formatRupiah(value) {
-        if (!value || value === 0 || value === "0") return "-";
+        if (!value || value === 0 || value === "0") return '<span class="pl-zero">-</span>';
         const num = typeof value === "string" ? parseFloat(value) : value;
         return (
             "Rp " +
@@ -100,7 +100,17 @@ $(document).ready(function () {
         // 5: company
         { data: "company_nama", name: "company.company_name" },
         // 6: salary type
-        { data: "salary_type", name: "salary_type", className: "text-center" },
+        {
+            data: "salary_type",
+            name: "salary_type",
+            className: "text-center",
+            render: function (data) {
+                if (!data) return '<span class="pl-zero">-</span>';
+                return String(data).toLowerCase() === "nett"
+                    ? '<span class="pl-type-tag is-nett">Nett</span>'
+                    : '<span class="pl-type-tag">Gross</span>';
+            },
+        },
         { data: "ptkp_status", name: "ptkp_status", className: "text-center" },
         // 7: gaji pokok
         {
@@ -380,6 +390,7 @@ $(document).ready(function () {
             ],
             scrollX: true,
             fixedColumns: { leftColumns: 5 },
+            dom: 'rt<"pl-dt-footer"<"d-flex align-items-center gap-4"li>p>',
         };
     }
 
