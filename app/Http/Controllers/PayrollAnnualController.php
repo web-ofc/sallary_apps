@@ -127,6 +127,18 @@ class PayrollAnnualController extends Controller
             $summaryCalculated = (clone $summaryBase)->whereNotNull('pph_21')->count();
             
             return DataTables::of($query)
+                ->filter(function ($query) use ($request) {
+                    $search = trim((string) $request->input('search.value', ''));
+                    if ($search !== '') {
+                        $query->where(function ($q) use ($search) {
+                            $q->where('k.nama_lengkap', 'like', "%{$search}%")
+                              ->orWhere('k.nik', 'like', "%{$search}%")
+                              ->orWhere('c.company_name', 'like', "%{$search}%")
+                              ->orWhere('pkm.salary_type', 'like', "%{$search}%")
+                              ->orWhere('pkm.status', 'like', "%{$search}%");
+                        });
+                    }
+                })
                 ->addColumn('pph21_masa', function($row) {
                     return $row->pph21_masa ?? 0;
                 })

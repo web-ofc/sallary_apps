@@ -911,6 +911,7 @@ function generateColumns(brackets) {
         // 1. Karyawan
         { 
             data: 'karyawan_nama',
+            name: 'k.nama_lengkap',
             render: function(data, type, row) {
                 return `
                     <div class="d-flex flex-column">
@@ -923,7 +924,7 @@ function generateColumns(brackets) {
             }
         },
         // 2. Company
-        { data: 'company_name' },
+        { data: 'company_name', name: 'c.company_name' },
         // 3. Periode
         { 
             data: 'periode',
@@ -1058,6 +1059,8 @@ function generateColumns(brackets) {
         columns.push({
             data: `bracket_${bracket.order_index}_pkp`,
             className: 'text-end',
+            orderable: false,
+            searchable: false,
             render: function(data) {
                 return data > 0 ? formatRupiah(data) : '<span class="pl-zero">-</span>';
             },
@@ -1070,6 +1073,8 @@ function generateColumns(brackets) {
         columns.push({
             data: `bracket_${bracket.order_index}_pph21`,
             className: 'text-end',
+            orderable: false,
+            searchable: false,
             render: function(data) {
                 return data > 0 ? formatRupiah(data) : '<span class="pl-zero">-</span>';
             },
@@ -1081,6 +1086,8 @@ function generateColumns(brackets) {
     columns.push({
         data: 'pph21_tahunan',
         className: 'text-center total-column',
+        orderable: false,
+        searchable: false,
         render: function(data) {
             return `<strong>${formatRupiah(data)}</strong>`;
         }
@@ -1097,6 +1104,8 @@ function generateColumns(brackets) {
     columns.push({
         data: 'pph21_selisih',
         className: 'text-end fw-semibold',
+        orderable: false,
+        searchable: false,
         render: function(data) {
             const val = Number(data || 0);
             if (val === 0) return '<span class="pl-zero">Rp 0</span>';
@@ -1111,6 +1120,8 @@ function generateColumns(brackets) {
     columns.push({
         data: 'pph21_akhir',
         className: 'text-end pl-col-akhir',
+        orderable: false,
+        searchable: false,
         render: function(data) {
             return formatRupiahCell(data);
         }
@@ -1120,6 +1131,8 @@ function generateColumns(brackets) {
     columns.push({
         data: 'calc_status',
         className: 'text-center',
+        orderable: false,
+        searchable: false,
         render: function(data) {
             if (data === 'calculated') {
                 return '<span class="pl-status-inline is-done"><span class="pl-metric-dot" style="background:var(--pl-green);"></span>Sudah Dihitung</span>';
