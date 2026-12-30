@@ -203,12 +203,13 @@ class PayrollAnnualController extends Controller
                 })
                 ->addColumn('action', function($row) {
                     return '
-                        <button type="button" class="btn btn-sm btn-info view-detail" 
+                        <button type="button" class="pl-btn-ghost py-1 px-3 view-detail" 
+                                style="font-size:11.5px;"
                                 data-karyawan-id="'.$row->karyawan_id.'"
                                 data-company-id="'.$row->company_id.'"
                                 data-salary-type="'.$row->salary_type.'"
                                 data-periode="'.$row->periode.'">
-                            <i class="fas fa-eye"></i> Detail
+                            <i class="fas fa-eye text-muted" style="font-size:11px;"></i> Detail
                         </button>
                     ';
                 })

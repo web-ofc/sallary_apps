@@ -4,134 +4,400 @@
 
 @push('css')
 <style>
-    .annual-kpi-card {
-        border: 1px solid #eef0f5;
-        border-radius: 12px;
-        background: #ffffff;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-        transition: all 0.2s ease;
-        cursor: pointer;
+    :root {
+        --pl-canvas: #f5f6f8;
+        --pl-surface: #ffffff;
+        --pl-border: #dde2e8;
+        --pl-border-soft: #edf0f4;
+        --pl-ink: #111827;
+        --pl-muted: #5b667a;
+        --pl-faint: #9aa3b2;
+        --pl-navy: #1b3a5c;
+        --pl-navy-hover: #142c47;
+        --pl-navy-soft: #eef3f8;
+        --pl-amber: #9a6700;
+        --pl-green: #116329;
+        --pl-red: #b42318;
     }
-    .annual-kpi-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-        border-color: #d8dee9;
-    }
-    .annual-kpi-card.is-active {
-        border-color: #009ef7;
-        box-shadow: 0 0 0 3px rgba(0, 158, 247, 0.12);
-    }
-    .annual-kpi-icon {
-        width: 46px;
-        height: 46px;
-        border-radius: 12px;
+
+    .pl-page-header {
         display: flex;
         align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 4px 0 14px;
     }
-    .annual-info-strip {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-left: 4px solid #009ef7;
-        border-radius: 10px;
-        padding: 12px 16px;
+    .pl-page-title {
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--pl-ink);
+        letter-spacing: -0.015em;
+        margin: 0;
+        line-height: 1.25;
     }
-    .status-pill-group {
-        display: inline-flex;
-        background: #f1f5f9;
-        padding: 4px;
-        border-radius: 10px;
-        gap: 4px;
+    .pl-page-sub {
+        font-size: 12.5px;
+        color: var(--pl-muted);
+        margin-top: 2px;
     }
-    .status-pill-btn {
-        border: 0;
-        background: transparent;
-        color: #64748b;
+    .pl-btn-navy {
+        background: var(--pl-navy);
+        color: #ffffff;
+        border: 1px solid var(--pl-navy);
         font-size: 12.5px;
         font-weight: 600;
-        padding: 6px 14px;
-        border-radius: 7px;
-        transition: all 0.15s ease;
+        padding: 7px 14px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.15s ease;
     }
-    .status-pill-btn:hover {
-        color: #1e293b;
+    .pl-btn-navy:hover {
+        background: var(--pl-navy-hover);
+        color: #ffffff;
     }
-    .status-pill-btn.active {
-        background: #ffffff;
-        color: #0f172a;
-        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    .pl-btn-ghost {
+        background: var(--pl-surface);
+        color: var(--pl-ink);
+        border: 1px solid var(--pl-border);
+        font-size: 12.5px;
+        font-weight: 500;
+        padding: 7px 12px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .pl-btn-ghost:hover {
+        background: #f8fafc;
+        border-color: #c5ced9;
+        color: var(--pl-ink);
+    }
+
+    /* Unified Ledger Shell */
+    .pl-sheet {
+        background: var(--pl-surface);
+        border: 1px solid var(--pl-border);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    /* Strip 1: Compact Metric Bar */
+    .pl-metric-bar {
+        display: flex;
+        align-items: stretch;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--pl-border);
+        background: #fafbfc;
+    }
+    .pl-metric-item {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        padding: 11px 20px;
+        border-right: 1px solid var(--pl-border);
+        cursor: pointer;
+        user-select: none;
+        transition: background 0.12s ease;
+        position: relative;
+    }
+    .pl-metric-item:hover {
+        background: #f1f5f9;
+    }
+    .pl-metric-item.is-active {
+        background: var(--pl-surface);
+    }
+    .pl-metric-item.is-active::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 2px;
+        background: var(--pl-navy);
+    }
+    .pl-metric-item.is-static {
+        cursor: default;
+    }
+    .pl-metric-item.is-static:hover {
+        background: transparent;
+    }
+    .pl-metric-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+        align-self: center;
+    }
+    .pl-metric-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--pl-muted);
+    }
+    .pl-metric-val {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--pl-ink);
+        font-variant-numeric: tabular-nums;
+    }
+    .pl-metric-note {
+        margin-left: auto;
+        padding: 11px 18px;
+        font-size: 12px;
+        color: var(--pl-muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* Strip 2: Single-Row Filter Bar */
+    .pl-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 10px 18px;
+        border-bottom: 1px solid var(--pl-border);
+        background: var(--pl-surface);
+    }
+    .pl-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        background: #f1f3f6;
+        padding: 3px;
+        border-radius: 6px;
+    }
+    .pl-tab-btn {
+        border: 0;
+        background: transparent;
+        color: var(--pl-muted);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 4px;
+        transition: all 0.12s ease;
+        white-space: nowrap;
+    }
+    .pl-tab-btn:hover {
+        color: var(--pl-ink);
+    }
+    .pl-tab-btn.active {
+        background: var(--pl-surface);
+        color: var(--pl-ink);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .pl-filters {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+    @media (max-width: 1199px) {
+        .pl-filters {
+            flex-wrap: wrap;
+        }
+    }
+    .pl-input,
+    .pl-select {
+        height: 32px;
+        font-size: 12.5px;
+        color: var(--pl-ink);
+        background-color: var(--pl-surface);
+        border: 1px solid var(--pl-border);
+        border-radius: 6px;
+        padding: 0 10px;
+        outline: none;
+        transition: border-color 0.15s ease;
+    }
+    .pl-input:focus,
+    .pl-select:focus {
+        border-color: var(--pl-navy);
+    }
+    .pl-search-wrap {
+        position: relative;
+        width: 190px;
+    }
+    .pl-search-wrap i {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--pl-faint);
+        font-size: 11.5px;
+        pointer-events: none;
+    }
+    .pl-search-wrap .pl-input {
+        width: 100%;
+        padding-left: 28px;
+    }
+    .pl-select-company { width: 195px; }
+    .pl-select-type { width: 110px; }
+    .pl-select-year { width: 92px; }
+    .pl-btn-icon {
+        height: 32px;
+        width: 32px;
+        border: 1px solid var(--pl-border);
+        background: var(--pl-surface);
+        color: var(--pl-muted);
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+    .pl-btn-icon:hover {
+        background: #f8fafc;
+        color: var(--pl-ink);
+        border-color: #c5ced9;
+    }
+
+    /* Strip 3: Financial Ledger Table */
+    .pl-table-wrap {
+        padding: 0;
     }
     #annualTable {
+        width: 100% !important;
+        margin: 0 !important;
+        border-collapse: separate !important;
+        border-spacing: 0;
         font-variant-numeric: tabular-nums;
     }
     #annualTable thead th {
+        font-size: 11.5px !important;
+        font-weight: 600 !important;
+        text-transform: none !important;
+        letter-spacing: 0 !important;
+        color: #334155 !important;
+        background: #f8fafc;
+        border-top: 0 !important;
+        border-right: 1px solid var(--pl-border-soft) !important;
+        border-bottom: 1px solid var(--pl-border) !important;
+        border-left: 0 !important;
+        padding: 7px 14px !important;
+        vertical-align: middle !important;
+        white-space: nowrap;
+    }
+    #annualTable thead tr.pl-group-row th {
         font-size: 11px !important;
-        letter-spacing: 0.02em;
-        padding: 8px 10px !important;
-        vertical-align: middle !important;
-        white-space: nowrap;
-        border-color: #e9edf2 !important;
+        font-weight: 700 !important;
+        color: #475569 !important;
+        background: #f1f5f9 !important;
+        padding: 6px 12px !important;
+        text-align: center;
+        border-bottom: 1px solid var(--pl-border) !important;
     }
+    #annualTable thead th.pl-grp-bruto { background: #eff5fb !important; color: var(--pl-navy) !important; }
+    #annualTable thead th.pl-grp-pkp { background: #faf6ee !important; color: #7c5200 !important; }
+    #annualTable thead th.pl-grp-tax { background: #eef7f1 !important; color: #115e2d !important; }
+    #annualTable thead th.pl-grp-final { background: #edf2f7 !important; color: var(--pl-navy) !important; }
+
     #annualTable tbody td {
-        font-size: 12px !important;
-        padding: 9px 10px !important;
+        font-size: 12.5px !important;
+        color: var(--pl-ink);
+        padding: 9px 14px !important;
+        border-top: 0 !important;
+        border-right: 1px solid var(--pl-border-soft) !important;
+        border-bottom: 1px solid var(--pl-border-soft) !important;
+        border-left: 0 !important;
         vertical-align: middle !important;
         white-space: nowrap;
+        background: var(--pl-surface);
     }
-    #annualTable tbody tr:hover {
-        background-color: #f8fbff !important;
+    #annualTable tbody tr:hover td {
+        background-color: #f8fafc !important;
     }
+
+    /* Sticky first column (Karyawan) */
+    #annualTable thead th.pl-sticky-col,
+    #annualTable tbody td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 3;
+        box-shadow: 2px 0 0 rgba(221, 226, 232, 0.9);
+    }
+    #annualTable thead th.pl-sticky-col {
+        z-index: 5;
+        background: #f1f5f9 !important;
+    }
+
     .th-formula {
         cursor: help;
-        text-decoration: underline dotted rgba(100, 116, 139, 0.6);
+        text-decoration: underline dotted #94a3b8;
         text-underline-offset: 3px;
     }
-    .bracket-header {
-        background-color: #f3f6f9;
+    .pl-zero {
+        color: var(--pl-faint);
+        font-weight: 400;
+    }
+    .pl-type-tag {
+        display: inline-block;
+        font-size: 11px;
         font-weight: 600;
-        text-align: center;
-        vertical-align: middle !important;
-        border: 1px solid #e4e6ef;
+        padding: 2px 7px;
+        border-radius: 4px;
+        border: 1px solid var(--pl-border);
+        color: #334155;
+        background: #f8fafc;
     }
-    .pkp-section {
-        background-color: #fffbeb !important;
-        color: #92400e !important;
+    .pl-type-tag.is-nett {
+        border-color: #cbd5e1;
+        background: #eef3f8;
+        color: var(--pl-navy);
     }
-    .tax-section {
-        background-color: #ecfdf5 !important;
-        color: #065f46 !important;
+    .pl-status-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
     }
-    .bruto-section {
-        background-color: #f0f9ff !important;
-        color: #075985 !important;
+    .pl-status-inline.is-done { color: var(--pl-green); }
+    .pl-status-inline.is-pending { color: var(--pl-amber); }
+    .pl-col-bruto { background: #f7fafd !important; font-weight: 600; }
+    .pl-col-total { background: #f3f7fc !important; color: var(--pl-navy) !important; font-weight: 700; }
+    .pl-col-akhir { background: #f4faf6 !important; color: var(--pl-green) !important; font-weight: 700; }
+    .bracket-column { text-align: center; font-size: 11px !important; }
+    .bracket-date { font-size: 10px; color: #7e8299; font-weight: 400; }
+
+    /* DataTables footer polish */
+    .pl-dt-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px 18px;
+        border-top: 1px solid var(--pl-border);
+        background: #fafbfc;
+        font-size: 12px;
+        color: var(--pl-muted);
     }
-    .section-label {
-        font-weight: 700;
-        font-size: 11px !important;
-        text-align: center;
-        vertical-align: middle !important;
+    .pl-dt-footer .dataTables_length label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
     }
-    .bracket-column {
-        text-align: center;
-        font-size: 11px !important;
-        border: 1px solid #e4e6ef;
+    .pl-dt-footer .dataTables_length select {
+        height: 28px;
+        font-size: 12px;
+        padding: 0 8px;
+        border: 1px solid var(--pl-border);
+        border-radius: 5px;
     }
-    .bracket-date {
-        font-size: 10px;
-        color: #7e8299;
-        font-weight: 500;
+    .pl-dt-footer .dataTables_info {
+        padding: 0 !important;
+        margin: 0 !important;
     }
-    .total-column {
-        text-align: right;
-        background-color: #eff6ff !important;
-        color: #1e40af !important;
-        font-weight: 700;
-    }
-    .akhir-column {
-        background-color: #f0fdf4 !important;
-        color: #166534 !important;
-        font-weight: 700;
+    .pl-dt-footer .pagination {
+        margin: 0 !important;
     }
 </style>
 @endpush
@@ -139,35 +405,30 @@
 @section('content')
 <div class="d-flex flex-column flex-column-fluid">
     <!--begin::Toolbar-->
-    <div id="kt_app_toolbar" class="app-toolbar py-3 py-lg-6">
-        <div id="kt_app_toolbar_container" class="app-container container-fluid d-flex flex-stack">
-            <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
-                <h1 class="page-heading d-flex text-dark fw-bold fs-3 flex-column justify-content-center my-0">
-                    Hitung PPh 21 Tahunan
-                </h1>
-                <ul class="breadcrumb breadcrumb-separatorless fw-semibold fs-7 my-0 pt-1">
-                    <li class="breadcrumb-item text-muted">
+    <div id="kt_app_toolbar" class="app-toolbar py-3">
+        <div id="kt_app_toolbar_container" class="app-container container-fluid">
+            <div class="pl-page-header">
+                <div>
+                    <h1 class="pl-page-title">Perhitungan PPh 21 Tahunan</h1>
+                    <div class="pl-page-sub">
                         <a href="{{ route('dashboard.admin') }}" class="text-muted text-hover-primary">Dashboard</a>
-                    </li>
-                    <li class="breadcrumb-item">
-                        <span class="bullet bg-gray-400 w-5px h-2px"></span>
-                    </li>
-                    <li class="breadcrumb-item text-muted">
+                        <span class="mx-1">/</span>
                         <a href="{{ route('payrolls.index') }}" class="text-muted text-hover-primary">Payroll</a>
-                    </li>
-                    <li class="breadcrumb-item">
-                        <span class="bullet bg-gray-400 w-5px h-2px"></span>
-                    </li>
-                    <li class="breadcrumb-item text-muted">Hitung PPh 21 Tahunan</li>
-                </ul>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-sm btn-light-info" data-bs-toggle="modal" data-bs-target="#formulaGuideModal">
-                    <i class="fas fa-book-open me-1"></i> Panduan Rumus Kolom
-                </button>
-                <a href="{{ route('payrolls.index') }}" class="btn btn-sm btn-light">
-                    <i class="fas fa-arrow-left"></i> Kembali ke Payroll
-                </a>
+                        <span class="mx-1">/</span>
+                        <span>PPh 21 Tahunan</span>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="pl-btn-ghost" data-bs-toggle="modal" data-bs-target="#formulaGuideModal">
+                        <i class="fas fa-book-open text-muted fs-7"></i> Panduan Rumus
+                    </button>
+                    <a href="{{ route('payrolls.index') }}" class="pl-btn-ghost">
+                        <i class="fas fa-arrow-left text-muted fs-7"></i> Kembali
+                    </a>
+                    <button type="button" class="pl-btn-navy" id="btnCalculateAll" onclick="calculateAll()">
+                        <i class="fas fa-calculator fs-7"></i> Hitung Semua
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -176,141 +437,89 @@
     <!--begin::Content-->
     <div id="kt_app_content" class="app-content flex-column-fluid">
         <div id="kt_app_content_container" class="app-container container-fluid">
-            
-            <!--begin::Info Strip-->
-            <div class="annual-info-strip d-flex align-items-center justify-content-between flex-wrap gap-3 mb-5">
-                <div class="d-flex align-items-center gap-3">
-                    <span class="badge badge-light-primary p-2 rounded-circle">
-                        <i class="fas fa-info text-primary fs-6"></i>
-                    </span>
-                    <div class="fs-7 text-gray-700">
-                        Menampilkan data payroll periode akhir tahun yang belum dirilis. Klik <strong>Hitung Semua</strong> untuk memproses PPh 21 tahunan secara otomatis, atau arahkan kursor ke judul kolom untuk melihat rumusnya.
-                    </div>
-                </div>
-            </div>
-            <!--end::Info Strip-->
 
-            <!--begin::Summary Cards-->
-            <div class="row g-4 mb-5">
-                <div class="col-md-4">
-                    <div class="annual-kpi-card p-5 d-flex align-items-center gap-4" id="cardFilterPending" onclick="setStatusFilter('pending')" title="Klik untuk filter data Pending">
-                        <div class="annual-kpi-icon bg-light-warning">
-                            <i class="fas fa-clock text-warning fs-2"></i>
-                        </div>
-                        <div class="flex-grow-1">
-                            <div class="text-gray-500 fw-semibold fs-7 mb-1">Pending (Belum Dihitung)</div>
-                            <div class="d-flex align-items-baseline gap-2">
-                                <span class="fs-2hx fw-bold text-gray-900 lh-1" id="pendingCount">{{ $pendingCount }}</span>
-                                <span class="text-gray-500 fs-7">karyawan</span>
-                            </div>
-                        </div>
+            <!--begin::Unified Ledger Sheet-->
+            <div class="pl-sheet">
+                <!--begin::Strip 1: Compact Metric Bar-->
+                <div class="pl-metric-bar">
+                    <div class="pl-metric-item" id="cardFilterPending" onclick="setStatusFilter('pending')" title="Filter data belum dihitung">
+                        <span class="pl-metric-dot" style="background: var(--pl-amber);"></span>
+                        <span class="pl-metric-label">Pending</span>
+                        <span class="pl-metric-val" id="pendingCount">{{ $pendingCount }}</span>
+                    </div>
+                    <div class="pl-metric-item" id="cardFilterCalculated" onclick="setStatusFilter('calculated')" title="Filter data sudah dihitung">
+                        <span class="pl-metric-dot" style="background: var(--pl-green);"></span>
+                        <span class="pl-metric-label">Sudah Dihitung</span>
+                        <span class="pl-metric-val" id="calculatedCount">{{ $calculatedCount }}</span>
+                    </div>
+                    <div class="pl-metric-item is-static">
+                        <span class="pl-metric-dot" style="background: var(--pl-red);"></span>
+                        <span class="pl-metric-label">Gagal</span>
+                        <span class="pl-metric-val" id="failedCount">0</span>
+                    </div>
+                    <div class="pl-metric-note">
+                        <i class="fas fa-info-circle fs-7"></i>
+                        <span>Data periode akhir tahun (belum dirilis). Arahkan kursor ke judul kolom untuk melihat rumus.</span>
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="annual-kpi-card p-5 d-flex align-items-center gap-4" id="cardFilterCalculated" onclick="setStatusFilter('calculated')" title="Klik untuk filter data Sudah Dihitung">
-                        <div class="annual-kpi-icon bg-light-success">
-                            <i class="fas fa-check-circle text-success fs-2"></i>
-                        </div>
-                        <div class="flex-grow-1">
-                            <div class="text-gray-500 fw-semibold fs-7 mb-1">Sudah Dihitung</div>
-                            <div class="d-flex align-items-baseline gap-2">
-                                <span class="fs-2hx fw-bold text-gray-900 lh-1" id="calculatedCount">{{ $calculatedCount }}</span>
-                                <span class="text-gray-500 fs-7">karyawan</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="annual-kpi-card p-5 d-flex align-items-center gap-4" style="cursor:default;">
-                        <div class="annual-kpi-icon bg-light-danger">
-                            <i class="fas fa-exclamation-circle text-danger fs-2"></i>
-                        </div>
-                        <div class="flex-grow-1">
-                            <div class="text-gray-500 fw-semibold fs-7 mb-1">Gagal Dihitung</div>
-                            <div class="d-flex align-items-baseline gap-2">
-                                <span class="fs-2hx fw-bold text-gray-900 lh-1" id="failedCount">0</span>
-                                <span class="text-gray-500 fs-7">karyawan</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!--end::Summary Cards-->
+                <!--end::Strip 1-->
 
-            <!--begin::Card-->
-            <div class="card border-0 shadow-sm" style="border-radius: 12px;">
-                <!--begin::Card header-->
-                <div class="card-header border-0 pt-6 pb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
-                    <div class="d-flex align-items-center flex-wrap gap-3">
-                        <h3 class="card-title fw-bold text-gray-900 fs-4 m-0 me-2">Daftar Perhitungan PPh 21 Tahunan</h3>
-                        <!--begin::Quick Status Pills-->
-                        <div class="status-pill-group" role="tablist">
-                            <button type="button" class="status-pill-btn active" data-status="" onclick="setStatusFilter('')">Semua</button>
-                            <button type="button" class="status-pill-btn" data-status="pending" onclick="setStatusFilter('pending')">Pending</button>
-                            <button type="button" class="status-pill-btn" data-status="calculated" onclick="setStatusFilter('calculated')">Sudah Dihitung</button>
-                        </div>
-                        <input type="hidden" id="filter-status" value="">
-                        <!--end::Quick Status Pills-->
+                <!--begin::Strip 2: Single-Row Filter Bar-->
+                <div class="pl-toolbar">
+                    <div class="pl-tabs" role="tablist">
+                        <button type="button" class="pl-tab-btn active" data-status="" onclick="setStatusFilter('')">Semua</button>
+                        <button type="button" class="pl-tab-btn" data-status="pending" onclick="setStatusFilter('pending')">Pending</button>
+                        <button type="button" class="pl-tab-btn" data-status="calculated" onclick="setStatusFilter('calculated')">Sudah Dihitung</button>
                     </div>
-                    <div class="d-flex align-items-center flex-wrap gap-2">
-                        <!--begin::Quick Search-->
-                        <div class="position-relative">
-                            <i class="fas fa-search text-gray-400 position-absolute top-50 translate-middle-y ms-3 fs-7"></i>
-                            <input type="text" id="search-annual" class="form-control form-control-sm form-control-solid ps-9 w-175px" placeholder="Cari karyawan / PT..." />
-                        </div>
-                        <!--end::Quick Search-->
+                    <input type="hidden" id="filter-status" value="">
 
-                        <!--begin::Filter Perusahaan-->
-                        <select id="filter-company" class="form-select form-select-sm form-select-solid w-175px">
+                    <div class="pl-filters">
+                        <div class="pl-search-wrap">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="search-annual" class="pl-input" placeholder="Cari karyawan / NIK..." />
+                        </div>
+
+                        <select id="filter-company" class="pl-select pl-select-company">
                             <option value="">Semua Perusahaan</option>
                             @foreach($companies as $company)
                                 <option value="{{ $company->absen_company_id }}">{{ $company->company_name }}</option>
                             @endforeach
                         </select>
-                        <!--end::Filter Perusahaan-->
 
-                        <!--begin::Filter Tipe Gaji-->
-                        <select id="filter-salary-type" class="form-select form-select-sm form-select-solid w-125px">
+                        <select id="filter-salary-type" class="pl-select pl-select-type">
                             <option value="">Semua Tipe</option>
-                            <option value="gross">GROSS</option>
-                            <option value="nett">NETT</option>
+                            <option value="gross">Gross</option>
+                            <option value="nett">Nett</option>
                         </select>
-                        <!--end::Filter Tipe Gaji-->
 
-                        <!--begin::Filter Tahun-->
-                        <select id="filter-year" class="form-select form-select-sm form-select-solid w-110px">
-                            <option value="">Semua Tahun</option>
+                        <select id="filter-year" class="pl-select pl-select-year">
+                            <option value="">Semua Thn</option>
                             @for($y = date('Y'); $y >= date('Y') - 5; $y--)
                                 <option value="{{ $y }}" {{ $y == date('Y') ? 'selected' : '' }}>{{ $y }}</option>
                             @endfor
                         </select>
-                        <!--end::Filter Tahun-->
 
-                        <button type="button" class="btn btn-sm btn-light-secondary btn-icon" id="btnResetAnnualFilter" onclick="resetAnnualFilters()" title="Reset semua filter">
+                        <button type="button" class="pl-btn-icon" id="btnResetAnnualFilter" onclick="resetAnnualFilters()" title="Reset filter">
                             <i class="fas fa-undo fs-7"></i>
-                        </button>
-
-                        <button type="button" class="btn btn-sm btn-primary fw-semibold px-4" id="btnCalculateAll" onclick="calculateAll()">
-                            <i class="fas fa-calculator me-1"></i> Hitung Semua
                         </button>
                     </div>
                 </div>
-                <!--end::Card header-->
+                <!--end::Strip 2-->
 
-                <!--begin::Card body-->
-                <div class="card-body pt-0">
+                <!--begin::Strip 3: Ledger Table-->
+                <div class="pl-table-wrap">
                     <div class="table-responsive">
-                        <table class="table table-bordered table-hover align-middle gs-0 gy-3 mb-0" id="annualTable">
-                            <thead id="table-header" class="table-light">
+                        <table class="table align-middle mb-0" id="annualTable">
+                            <thead id="table-header">
                                 <!-- Header akan di-generate dynamic -->
                             </thead>
-                            <tbody class="text-gray-700 fw-semibold"></tbody>
+                            <tbody></tbody>
                         </table>
                     </div>
                 </div>
-                <!--end::Card body-->
+                <!--end::Strip 3-->
             </div>
-            <!--end::Card-->
+            <!--end::Unified Ledger Sheet-->
         </div>
     </div>
     <!--end::Content-->
@@ -478,86 +687,72 @@
 let table;
 let currentBrackets = @json($bracketHeaders);
 
-// ✅ Generate header berdasarkan bracket (sama seperti di laporan)
+// ✅ Generate header 2-lapis yang terkelompok rapi (tanpa ruang kosong tinggi)
 function generateTableHeader(brackets) {
     let html = `
-        <!-- Row 1: Main grouping -->
-        <tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
-            <th rowspan="3" class="min-w-125px">Karyawan</th>
-            <th rowspan="3" class="min-w-100px">Company</th>
-            <th rowspan="3" class="min-w-100px">Periode</th>
-            <th rowspan="3" class="min-w-100px">Salary Type</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(gaji_pokok + monthly_kpi + rapel)">Salary</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(overtime)">Overtime</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(insentif_sholat + monthly_bonus + tunjangan_pulsa + tunjangan_kehadiran + tunjangan_transport + tunjangan_lainnya)">Tunjangan</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="Khusus NETT &amp; is_last_period = 0: SUM(pph_21). Gross = 0">Tunj PPh21 Masa</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="Khusus NETT &amp; is_last_period = 1: SUM(pph_21). Gross = 0">Tunj PPh21 Akhir</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="Khusus NETT: SUM(bpjs_tk_jht_2_percent + bpjs_tk_jp_1_percent + bpjs_kes_1_percent). Gross = 0">Tunj Asuransi</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(medical_reimbursement)">Natura</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(bpjs_tk_jkk_0_24_percent + bpjs_tk_jkm_0_3_percent + bpjs_kes_4_percent)">BPJS Asuransi</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(yearly_bonus + thr + other + glh + lm + lainnya)">THR & Bonus</th>
-            <th rowspan="3" class="min-w-125px bruto-section th-formula" title="Salary + Overtime + Tunjangan + Natura + Tunj PPh21 (Masa+Akhir) + Tunj Asuransi + BPJS Asuransi + THR &amp; Bonus + SUM(ca_kehadiran untuk periode &gt;= 2026-11)">Total Bruto</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="COUNT(id) — jumlah bulan payroll dalam tahun berjalan">Masa Jabatan</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="GROSS: SUM(bpjs_tenaga_kerja) | NETT: SUM(bpjs_tenaga_kerja - bpjs_tk_jht_2_percent - bpjs_tk_jp_1_percent) — pengurang PKP">Premi Asuransi</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="ROUND(LEAST(Total Bruto / Masa Jabatan, 10.000.000) * 5% * Masa Jabatan) — maks Rp 500.000/bulan">Biaya Jabatan</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="Status PTKP karyawan pada tahun berjalan (karyawan_ptkp_histories)">Status PTKP</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="Besaran PTKP tahunan sesuai status PTKP (list_ptkps.besaran_ptkp)">PTKP</th>
-            <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="MAX(0, FLOOR((Total Bruto - Biaya Jabatan + Premi Asuransi - PTKP) / 1000) * 1000)">PKP</th>
-            <th colspan="${brackets.length}" class="section-label pkp-section">PKP per Bracket</th>
-            <th colspan="${brackets.length}" class="section-label tax-section">Pajak per Bracket</th>
-            <th rowspan="3" class="min-w-125px total-column" style="cursor:help; text-decoration:underline dotted;" title="Total Pajak per Bracket (tarif progresif Pasal 17 dari PKP)">PPh 21 Tahunan</th>
-            <th rowspan="3" class="min-w-125px" style="cursor:help; text-decoration:underline dotted;" title="Total PPh 21 yang sudah dipotong/dibayar pada bulan Jan-Nov (is_last_period = 0)">PPh 21 Masa</th>
-            <th rowspan="3" class="min-w-125px th-formula" title="PPh 21 Tahunan - PPh 21 Masa (nilai asli tanpa di-0-kan; minus = Lebih Bayar)">Selisih PPh 21</th>
-            <th rowspan="3" class="min-w-125px akhir-column th-formula" title="MAX(0, PPh 21 Tahunan - PPh 21 Masa) — disimpan ke periode akhir (is_last_period = 1)">PPh 21 Akhir</th>
-            <th rowspan="3" class="min-w-100px">Status</th>
-            <th rowspan="3" class="min-w-100px">Aksi</th>
+        <!-- Row 1: Group headers -->
+        <tr class="pl-group-row">
+            <th rowspan="2" class="pl-sticky-col text-start" style="min-width:190px;">Karyawan</th>
+            <th colspan="3">Identitas</th>
+            <th colspan="10" class="pl-grp-bruto">Komponen Penghasilan Bruto</th>
+            <th colspan="6" class="pl-grp-pkp">Pengurang &amp; PKP</th>
+            <th colspan="${brackets.length}" class="pl-grp-pkp">PKP per Bracket</th>
+            <th colspan="${brackets.length}" class="pl-grp-tax">Pajak per Bracket</th>
+            <th colspan="6" class="pl-grp-final">Hasil PPh 21</th>
         </tr>
-        
-        <!-- Row 2: Bracket labels with dates -->
-        <tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
+        <!-- Row 2: Column labels -->
+        <tr>
+            <th style="min-width:170px;">Perusahaan</th>
+            <th class="text-center" style="min-width:75px;">Tahun</th>
+            <th class="text-center" style="min-width:75px;">Tipe</th>
+            <th class="text-end th-formula" title="SUM(gaji_pokok + monthly_kpi + rapel)">Salary</th>
+            <th class="text-end th-formula" title="SUM(overtime)">Overtime</th>
+            <th class="text-end th-formula" title="SUM(insentif_sholat + monthly_bonus + tunjangan_pulsa + tunjangan_kehadiran + tunjangan_transport + tunjangan_lainnya)">Tunjangan</th>
+            <th class="text-end th-formula" title="Khusus Nett &amp; is_last_period = 0: SUM(pph_21). Gross = 0">Tunj. PPh21 Masa</th>
+            <th class="text-end th-formula" title="Khusus Nett &amp; is_last_period = 1: SUM(pph_21). Gross = 0">Tunj. PPh21 Akhir</th>
+            <th class="text-end th-formula" title="Khusus Nett: SUM(bpjs_tk_jht_2_percent + bpjs_tk_jp_1_percent + bpjs_kes_1_percent). Gross = 0">Tunj. Asuransi</th>
+            <th class="text-end th-formula" title="SUM(medical_reimbursement)">Natura</th>
+            <th class="text-end th-formula" title="SUM(bpjs_tk_jkk_0_24_percent + bpjs_tk_jkm_0_3_percent + bpjs_kes_4_percent)">BPJS Asuransi</th>
+            <th class="text-end th-formula" title="SUM(yearly_bonus + thr + other + glh + lm + lainnya)">THR &amp; Bonus</th>
+            <th class="text-end pl-grp-bruto th-formula" title="Salary + Overtime + Tunjangan + Natura + Tunj PPh21 (Masa+Akhir) + Tunj Asuransi + BPJS Asuransi + THR &amp; Bonus + SUM(ca_kehadiran untuk periode &gt;= 2026-11)">Total Bruto</th>
+            <th class="text-center th-formula" title="COUNT(id) — jumlah bulan payroll dalam tahun berjalan">Masa Kerja</th>
+            <th class="text-end th-formula" title="Gross: SUM(bpjs_tenaga_kerja) | Nett: SUM(bpjs_tenaga_kerja - bpjs_tk_jht_2_percent - bpjs_tk_jp_1_percent) — pengurang PKP">Premi Asuransi</th>
+            <th class="text-end th-formula" title="ROUND(LEAST(Total Bruto / Masa Kerja, 10.000.000) * 5% * Masa Kerja) — maks Rp 500.000/bulan">Biaya Jabatan</th>
+            <th class="text-center th-formula" title="Status PTKP karyawan pada tahun berjalan (karyawan_ptkp_histories)">PTKP Status</th>
+            <th class="text-end th-formula" title="Besaran PTKP tahunan sesuai status PTKP (list_ptkps.besaran_ptkp)">PTKP</th>
+            <th class="text-end pl-grp-pkp th-formula" title="MAX(0, FLOOR((Total Bruto - Biaya Jabatan + Premi Asuransi - PTKP) / 1000) * 1000)">PKP</th>
     `;
-    
-    // PKP Columns
+
+    // PKP Bracket Columns
     brackets.forEach(bracket => {
         html += `
-            <th class="bracket-column pkp-section">
+            <th class="bracket-column pl-grp-pkp" title="Berlaku: ${bracket.effective_start_date} - ${bracket.effective_end_date}">
                 ${bracket.rate_percent}%<br/>
-                <small>${bracket.max_label}</small><br/>
-                <span class="bracket-date">${bracket.effective_start_date} - ${bracket.effective_end_date}</span>
+                <span class="bracket-date">${bracket.max_label}</span>
             </th>
         `;
     });
-    
-    // Tax Columns
+
+    // Tax Bracket Columns
     brackets.forEach(bracket => {
         html += `
-            <th class="bracket-column tax-section">
+            <th class="bracket-column pl-grp-tax" title="Berlaku: ${bracket.effective_start_date} - ${bracket.effective_end_date}">
                 ${bracket.rate_percent}%<br/>
-                <small>${bracket.max_label}</small><br/>
-                <span class="bracket-date">${bracket.effective_start_date} - ${bracket.effective_end_date}</span>
+                <span class="bracket-date">${bracket.max_label}</span>
             </th>
         `;
     });
-    
+
     html += `
+            <th class="text-end pl-grp-final th-formula" title="Total Pajak per Bracket (tarif progresif Pasal 17 dari PKP)">PPh 21 Tahunan</th>
+            <th class="text-end th-formula" title="Total PPh 21 yang sudah dipotong/dibayar pada bulan Jan-Nov (is_last_period = 0)">PPh 21 Masa</th>
+            <th class="text-end th-formula" title="PPh 21 Tahunan - PPh 21 Masa (nilai asli tanpa di-0-kan; minus = Lebih Bayar)">Selisih PPh 21</th>
+            <th class="text-end pl-grp-tax th-formula" title="MAX(0, PPh 21 Tahunan - PPh 21 Masa) — disimpan ke periode akhir (is_last_period = 1)">PPh 21 Akhir</th>
+            <th class="text-center">Status</th>
+            <th class="text-center">Aksi</th>
         </tr>
-        
-        <!-- Row 3: PKP & Pajak labels -->
-        <tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
     `;
-    
-    // PKP Labels
-    for(let i = 0; i < brackets.length; i++) {
-        html += `<th class="bracket-column pkp-section">PKP</th>`;
-    }
-    
-    // Tax Labels
-    for(let i = 0; i < brackets.length; i++) {
-        html += `<th class="bracket-column tax-section">Pajak</th>`;
-    }
-    
-    html += `</tr>`;
-    
+
     return html;
 }
 
@@ -591,89 +786,89 @@ function generateColumns(brackets) {
             className: 'text-center',
             render: function(data) {
                 return data === 'gross' 
-                    ? '<span class="badge badge-light-primary">GROSS</span>'
-                    : '<span class="badge badge-light-success">NETT</span>';
+                    ? '<span class="pl-type-tag">Gross</span>'
+                    : '<span class="pl-type-tag is-nett">Nett</span>';
             }
         },
         // 5. Salary
         { 
             data: 'salary',
             className: 'text-end',
-            render: formatRupiah
+            render: formatRupiahCell
         },
         // 6. Overtime
         { 
             data: 'overtime',
             className: 'text-end',
-            render: formatRupiah
+            render: formatRupiahCell
         },
         // 7. Tunjangan
         { 
             data: 'tunjangan',
             className: 'text-end',
-            render: formatRupiah
+            render: formatRupiahCell
         },
         // 8. Tunj PPh21 Masa
         { 
             data: 'tunj_pph_21',
             className: 'text-end',
-            render: formatRupiah
+            render: formatRupiahCell
         },
         // 9. Tunj PPh21 Akhir
         { 
             data: 'tunj_pph21_akhir',
             className: 'text-end',
-            render: formatRupiah
+            render: formatRupiahCell
         },
         // 10. Tunj Asuransi
         { 
             data: 'tunjangan_asuransi',
             className: 'text-end',
-            render: formatRupiah
+            render: formatRupiahCell
         },
         // 11. Natura
         { 
             data: 'natura',
             className: 'text-end',
-            render: formatRupiah
+            render: formatRupiahCell
         },
         // 12. BPJS Asuransi
         { 
             data: 'bpjs_asuransi',
             className: 'text-end',
-            render: formatRupiah
+            render: formatRupiahCell
         },
         // 13. THR & Bonus
         { 
             data: 'thr_bonus',
             className: 'text-end',
-            render: formatRupiah
+            render: formatRupiahCell
         },
         // 14. Total Bruto
         { 
             data: 'total_bruto',
-            className: 'text-end',
-            render: formatRupiah
+            className: 'text-end pl-col-bruto',
+            render: formatRupiahCell
         },
         // 15. Masa Jabatan
         { 
             data: 'masa_jabatan',
             className: 'text-center',
             render: function(data) {
-                return `${data} bulan`;
+                return `${data} bln`;
             }
         },
         // 16. Premi Asuransi
         { 
             data: 'premi_asuransi',
             className: 'text-end',
-            render: formatRupiah
+            render: formatRupiahCell
         },
         // 17. Biaya Jabatan
         { 
             data: 'biaya_jabatan',
             className: 'text-end',
-            render: formatRupiah
+            render: formatRupiahCell
         },
         { 
             data: 'status',
@@ -686,13 +881,13 @@ function generateColumns(brackets) {
         { 
             data: 'besaran_ptkp',
             className: 'text-end',
-            render: formatRupiah
+            render: formatRupiahCell
         },
         // 21. PKP
         { 
             data: 'pkp',
-            className: 'text-end',
-            render: formatRupiah
+            className: 'text-end fw-semibold',
+            render: formatRupiahCell
         }
     ];
     
@@ -700,11 +895,11 @@ function generateColumns(brackets) {
     brackets.forEach((bracket) => {
         columns.push({
             data: `bracket_${bracket.order_index}_pkp`,
-            className: 'text-center pkp-section',
+            className: 'text-end',
             render: function(data) {
-                return data > 0 ? formatRupiah(data) : '-';
+                return data > 0 ? formatRupiah(data) : '<span class="pl-zero">-</span>';
             },
-            defaultContent: '-'
+            defaultContent: '<span class="pl-zero">-</span>'
         });
     });
     
@@ -712,11 +907,11 @@ function generateColumns(brackets) {
     brackets.forEach((bracket) => {
         columns.push({
             data: `bracket_${bracket.order_index}_pph21`,
-            className: 'text-center tax-section',
+            className: 'text-end',
             render: function(data) {
-                return data > 0 ? formatRupiah(data) : '-';
+                return data > 0 ? formatRupiah(data) : '<span class="pl-zero">-</span>';
             },
-            defaultContent: '-'
+            defaultContent: '<span class="pl-zero">-</span>'
         });
     });
     
@@ -733,7 +928,7 @@ function generateColumns(brackets) {
     columns.push({
         data: 'pph21_masa',
         className: 'text-end',
-        render: formatRupiah
+        render: formatRupiahCell
     });
     
     // 33b. Selisih PPh21 (Asli, tampilkan minus jika lebih bayar)
@@ -742,8 +937,9 @@ function generateColumns(brackets) {
         className: 'text-end fw-semibold',
         render: function(data) {
             const val = Number(data || 0);
+            if (val === 0) return '<span class="pl-zero">Rp 0</span>';
             if (val < 0) {
-                return `<span class="text-danger">${formatRupiah(val)}</span>`;
+                return `<span style="color:var(--pl-red); font-weight:600;">${formatRupiah(val)}</span>`;
             }
             return formatRupiah(val);
         }
@@ -752,9 +948,9 @@ function generateColumns(brackets) {
     // 34. PPh21 Akhir
     columns.push({
         data: 'pph21_akhir',
-        className: 'text-end bg-light fw-bold',
+        className: 'text-end pl-col-akhir',
         render: function(data) {
-            return `<strong>${formatRupiah(data)}</strong>`;
+            return formatRupiahCell(data);
         }
     });
     
@@ -764,9 +960,9 @@ function generateColumns(brackets) {
         className: 'text-center',
         render: function(data) {
             if (data === 'calculated') {
-                return '<span class="badge badge-light-success">Sudah Dihitung</span>';
+                return '<span class="pl-status-inline is-done"><span class="pl-metric-dot" style="background:var(--pl-green);"></span>Sudah Dihitung</span>';
             }
-            return '<span class="badge badge-light-warning">Pending</span>';
+            return '<span class="pl-status-inline is-pending"><span class="pl-metric-dot" style="background:var(--pl-amber);"></span>Pending</span>';
         }
     });
     
@@ -891,6 +1087,7 @@ function initializeDataTable() {
         pageLength: 25,
         lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
         scrollX: true,
+        dom: 'rt<"pl-dt-footer"<"d-flex align-items-center gap-4"li>p>',
         language: {
             processing: '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>',
             emptyTable: "Tidak ada data pending perhitungan",
@@ -910,11 +1107,11 @@ function initializeDataTable() {
 function setStatusFilter(status) {
     $('#filter-status').val(status);
 
-    // Sync active state pada pill tabs
-    $('.status-pill-btn').removeClass('active');
-    $('.status-pill-btn[data-status="' + status + '"]').addClass('active');
+    // Sync active state pada tabs
+    $('.pl-tab-btn').removeClass('active');
+    $('.pl-tab-btn[data-status="' + status + '"]').addClass('active');
 
-    // Sync highlight pada KPI cards
+    // Sync highlight pada metric bar
     $('#cardFilterPending').toggleClass('is-active', status === 'pending');
     $('#cardFilterCalculated').toggleClass('is-active', status === 'calculated');
 
@@ -928,8 +1125,8 @@ function resetAnnualFilters() {
     $('#filter-company').val('');
     $('#filter-salary-type').val('');
     $('#filter-status').val('');
-    $('.status-pill-btn').removeClass('active');
-    $('.status-pill-btn[data-status=""]').addClass('active');
+    $('.pl-tab-btn').removeClass('active');
+    $('.pl-tab-btn[data-status=""]').addClass('active');
     $('#cardFilterPending, #cardFilterCalculated').removeClass('is-active');
 
     if (table) {
@@ -1250,6 +1447,12 @@ function showDetail(karyawanId, companyId, salaryType, periode) {
 function formatRupiah(amount) {
     if (amount === 0 || amount === null || amount === undefined) return 'Rp 0';
     return 'Rp ' + Number(amount).toLocaleString('id-ID');
+}
+
+function formatRupiahCell(amount) {
+    const val = Number(amount || 0);
+    if (val === 0) return '<span class="pl-zero">Rp 0</span>';
+    return 'Rp ' + val.toLocaleString('id-ID');
 }
 </script>
 @endpush
