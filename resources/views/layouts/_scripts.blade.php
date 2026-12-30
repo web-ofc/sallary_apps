@@ -5,6 +5,26 @@
 
 {{-- <script src="{{ asset('assets/plugins/custom/leaflet/leaflet.bundle.js') }}" ></script> --}}
 <script src="{{ asset('assets/plugins/global/plugins.bundle.js') }}"></script>
+<script>
+    if (typeof toastr !== 'undefined') {
+        toastr.options = {
+            closeButton: true,
+            debug: false,
+            newestOnTop: true,
+            progressBar: true,
+            positionClass: 'toast-top-right',
+            preventDuplicates: true,
+            showDuration: 200,
+            hideDuration: 200,
+            timeOut: 3500,
+            extendedTimeOut: 1200,
+            showEasing: 'swing',
+            hideEasing: 'linear',
+            showMethod: 'fadeIn',
+            hideMethod: 'fadeOut'
+        };
+    }
+</script>
 <script src="{{ asset('assets/js/scripts.bundle.js') }}"></script>
 <script src="{{ asset('assets/plugins/custom/datatables/datatables.bundle.js') }}"></script>
 <script src="{{ asset('assets/plugins/custom/fullcalendar/fullcalendar.bundle.js') }}"></script>

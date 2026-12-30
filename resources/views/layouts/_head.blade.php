@@ -35,7 +35,114 @@
     <link href="{{ asset('assets/plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/css/style.bundle.css') }}" rel="stylesheet" type="text/css" />
 
-    
+    {{-- Global Corporate Toast Design (Toastr + SweetAlert2 Toast) --}}
+    <style>
+        #toast-container {
+            z-index: 10999 !important;
+        }
+        #toast-container.toast-top-right {
+            top: 18px !important;
+            right: 18px !important;
+        }
+        #toast-container > div {
+            position: relative !important;
+            width: 340px !important;
+            max-width: calc(100vw - 32px) !important;
+            padding: 13px 36px 13px 44px !important;
+            margin: 0 0 10px 0 !important;
+            background-color: #ffffff !important;
+            color: #111827 !important;
+            border: 1px solid #dde2e8 !important;
+            border-left-width: 4px !important;
+            border-radius: 8px !important;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+            opacity: 1 !important;
+            background-position: 14px center !important;
+            background-size: 18px 18px !important;
+            background-repeat: no-repeat !important;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+        }
+        #toast-container > div:hover {
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16) !important;
+            opacity: 1 !important;
+        }
+        #toast-container > div::before,
+        #toast-container > div::after {
+            display: none !important;
+            content: none !important;
+        }
+        #toast-container > .toast-success {
+            border-left-color: #116329 !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23116329'%3E%3Cpath fill-rule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
+        }
+        #toast-container > .toast-error {
+            border-left-color: #b42318 !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23b42318'%3E%3Cpath fill-rule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
+        }
+        #toast-container > .toast-warning {
+            border-left-color: #9a6700 !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%239a6700'%3E%3Cpath fill-rule='evenodd' d='M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
+        }
+        #toast-container > .toast-info {
+            border-left-color: #1b3a5c !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%231b3a5c'%3E%3Cpath fill-rule='evenodd' d='M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z' clip-rule='evenodd'/%3E%3C/svg%3E") !important;
+        }
+        #toast-container .toast-title {
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            color: #111827 !important;
+            margin-bottom: 2px !important;
+            line-height: 1.35 !important;
+        }
+        #toast-container .toast-message {
+            font-size: 12.5px !important;
+            font-weight: 500 !important;
+            color: #334155 !important;
+            line-height: 1.45 !important;
+            word-wrap: break-word !important;
+        }
+        #toast-container .toast-close-button {
+            position: absolute !important;
+            top: 8px !important;
+            right: 10px !important;
+            color: #94a3b8 !important;
+            text-shadow: none !important;
+            font-size: 18px !important;
+            font-weight: 500 !important;
+            line-height: 1 !important;
+            opacity: 1 !important;
+            padding: 2px 4px !important;
+        }
+        #toast-container .toast-close-button:hover {
+            color: #111827 !important;
+        }
+        #toast-container .toast-progress {
+            height: 2.5px !important;
+            opacity: 0.75 !important;
+            bottom: 0 !important;
+            left: 0 !important;
+        }
+        #toast-container > .toast-success .toast-progress { background-color: #116329 !important; }
+        #toast-container > .toast-error .toast-progress   { background-color: #b42318 !important; }
+        #toast-container > .toast-warning .toast-progress { background-color: #9a6700 !important; }
+        #toast-container > .toast-info .toast-progress    { background-color: #1b3a5c !important; }
+
+        /* SweetAlert2 Toast alignment */
+        .swal2-popup.swal2-toast {
+            background: #ffffff !important;
+            border: 1px solid #dde2e8 !important;
+            border-radius: 8px !important;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12) !important;
+            padding: 10px 14px !important;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+        }
+        .swal2-popup.swal2-toast .swal2-title {
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            color: #111827 !important;
+        }
+    </style>
+
     @stack('css')
 
 </head>
