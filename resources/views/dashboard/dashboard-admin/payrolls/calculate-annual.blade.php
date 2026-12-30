@@ -340,16 +340,16 @@
         display: inline-block;
         font-size: 11px;
         font-weight: 600;
-        padding: 2px 7px;
+        padding: 2px 8px;
         border-radius: 4px;
-        border: 1px solid var(--pl-border);
-        color: #334155;
-        background: #f8fafc;
+        border: 1px solid #bfdbfe;
+        color: #1d4ed8;
+        background: #eff6ff;
     }
     .pl-type-tag.is-nett {
-        border-color: #cbd5e1;
-        background: #eef3f8;
-        color: var(--pl-navy);
+        border-color: #99f6e4;
+        background: #f0fdfa;
+        color: #0f766e;
     }
     .pl-status-inline {
         display: inline-flex;
