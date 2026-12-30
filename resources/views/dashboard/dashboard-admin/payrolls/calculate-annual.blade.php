@@ -4,14 +4,89 @@
 
 @push('css')
 <style>
-    .summary-card {
-        transition: all 0.3s ease;
+    .annual-kpi-card {
+        border: 1px solid #eef0f5;
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        transition: all 0.2s ease;
+        cursor: pointer;
     }
-    .summary-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    .annual-kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+        border-color: #d8dee9;
     }
-    /* ✅ TAMBAHAN: Bracket styling */
+    .annual-kpi-card.is-active {
+        border-color: #009ef7;
+        box-shadow: 0 0 0 3px rgba(0, 158, 247, 0.12);
+    }
+    .annual-kpi-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .annual-info-strip {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #009ef7;
+        border-radius: 10px;
+        padding: 12px 16px;
+    }
+    .status-pill-group {
+        display: inline-flex;
+        background: #f1f5f9;
+        padding: 4px;
+        border-radius: 10px;
+        gap: 4px;
+    }
+    .status-pill-btn {
+        border: 0;
+        background: transparent;
+        color: #64748b;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 6px 14px;
+        border-radius: 7px;
+        transition: all 0.15s ease;
+    }
+    .status-pill-btn:hover {
+        color: #1e293b;
+    }
+    .status-pill-btn.active {
+        background: #ffffff;
+        color: #0f172a;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+    #annualTable {
+        font-variant-numeric: tabular-nums;
+    }
+    #annualTable thead th {
+        font-size: 11px !important;
+        letter-spacing: 0.02em;
+        padding: 8px 10px !important;
+        vertical-align: middle !important;
+        white-space: nowrap;
+        border-color: #e9edf2 !important;
+    }
+    #annualTable tbody td {
+        font-size: 12px !important;
+        padding: 9px 10px !important;
+        vertical-align: middle !important;
+        white-space: nowrap;
+    }
+    #annualTable tbody tr:hover {
+        background-color: #f8fbff !important;
+    }
+    .th-formula {
+        cursor: help;
+        text-decoration: underline dotted rgba(100, 116, 139, 0.6);
+        text-underline-offset: 3px;
+    }
     .bracket-header {
         background-color: #f3f6f9;
         font-weight: 600;
@@ -20,32 +95,43 @@
         border: 1px solid #e4e6ef;
     }
     .pkp-section {
-        background-color: #fff8e1;
+        background-color: #fffbeb !important;
+        color: #92400e !important;
     }
     .tax-section {
-        background-color: #e8f5e9;
+        background-color: #ecfdf5 !important;
+        color: #065f46 !important;
+    }
+    .bruto-section {
+        background-color: #f0f9ff !important;
+        color: #075985 !important;
     }
     .section-label {
-        background-color: #e3f2fd;
         font-weight: 700;
-        font-size: 0.9rem;
+        font-size: 11px !important;
         text-align: center;
         vertical-align: middle !important;
     }
     .bracket-column {
         text-align: center;
-        font-size: 0.8rem;
+        font-size: 11px !important;
         border: 1px solid #e4e6ef;
     }
     .bracket-date {
-        font-size: 0.7rem;
+        font-size: 10px;
         color: #7e8299;
-        font-weight: normal;
+        font-weight: 500;
     }
     .total-column {
         text-align: right;
-        background-color: #e3f2fd;
-        font-weight: 600;
+        background-color: #eff6ff !important;
+        color: #1e40af !important;
+        font-weight: 700;
+    }
+    .akhir-column {
+        background-color: #f0fdf4 !important;
+        color: #166534 !important;
+        font-weight: 700;
     }
 </style>
 @endpush
@@ -91,55 +177,60 @@
     <div id="kt_app_content" class="app-content flex-column-fluid">
         <div id="kt_app_content_container" class="app-container container-fluid">
             
-            <!--begin::Info Alert-->
-            <div class="alert alert-info d-flex align-items-center mb-5">
-                <i class="ki-duotone ki-information-5 fs-2tx text-info me-4">
-                    <span class="path1"></span>
-                    <span class="path2"></span>
-                    <span class="path3"></span>
-                </i>
-                <div class="d-flex flex-column">
-                    <h4 class="mb-1">Perhitungan PPh 21 Akhir Tahun</h4>
-                    <span>Data di bawah ini adalah periode akhir tahun (<code>is_last_period = 1</code>) yang belum dihitung PPh21 tahunannya. Klik <strong>"Hitung Semua"</strong> untuk memproses perhitungan.</span>
+            <!--begin::Info Strip-->
+            <div class="annual-info-strip d-flex align-items-center justify-content-between flex-wrap gap-3 mb-5">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge badge-light-primary p-2 rounded-circle">
+                        <i class="fas fa-info text-primary fs-6"></i>
+                    </span>
+                    <div class="fs-7 text-gray-700">
+                        Menampilkan data payroll periode akhir tahun yang belum dirilis. Klik <strong>Hitung Semua</strong> untuk memproses PPh 21 tahunan secara otomatis, atau arahkan kursor ke judul kolom untuk melihat rumusnya.
+                    </div>
                 </div>
             </div>
-            <!--end::Info Alert-->
+            <!--end::Info Strip-->
 
             <!--begin::Summary Cards-->
-            <div class="row g-5 mb-5">
+            <div class="row g-4 mb-5">
                 <div class="col-md-4">
-                    <div class="card summary-card border border-warning" style="cursor:pointer;" onclick="setStatusFilter('pending')" title="Klik untuk filter data Pending">
-                        <div class="card-body text-center">
-                            <i class="ki-duotone ki-calendar fs-3tx text-warning mb-3">
-                                <span class="path1"></span>
-                                <span class="path2"></span>
-                            </i>
-                            <div class="fs-2x fw-bold text-warning" id="pendingCount">{{ $pendingCount }}</div>
-                            <div class="text-gray-600 mt-2">Pending (Belum Dihitung)</div>
+                    <div class="annual-kpi-card p-5 d-flex align-items-center gap-4" id="cardFilterPending" onclick="setStatusFilter('pending')" title="Klik untuk filter data Pending">
+                        <div class="annual-kpi-icon bg-light-warning">
+                            <i class="fas fa-clock text-warning fs-2"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="text-gray-500 fw-semibold fs-7 mb-1">Pending (Belum Dihitung)</div>
+                            <div class="d-flex align-items-baseline gap-2">
+                                <span class="fs-2hx fw-bold text-gray-900 lh-1" id="pendingCount">{{ $pendingCount }}</span>
+                                <span class="text-gray-500 fs-7">karyawan</span>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card summary-card border border-success" style="cursor:pointer;" onclick="setStatusFilter('calculated')" title="Klik untuk filter data Sudah Dihitung">
-                        <div class="card-body text-center">
-                            <i class="ki-duotone ki-check-circle fs-3tx text-success mb-3">
-                                <span class="path1"></span>
-                                <span class="path2"></span>
-                            </i>
-                            <div class="fs-2x fw-bold text-success" id="calculatedCount">{{ $calculatedCount }}</div>
-                            <div class="text-gray-600 mt-2">Sudah Dihitung</div>
+                    <div class="annual-kpi-card p-5 d-flex align-items-center gap-4" id="cardFilterCalculated" onclick="setStatusFilter('calculated')" title="Klik untuk filter data Sudah Dihitung">
+                        <div class="annual-kpi-icon bg-light-success">
+                            <i class="fas fa-check-circle text-success fs-2"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="text-gray-500 fw-semibold fs-7 mb-1">Sudah Dihitung</div>
+                            <div class="d-flex align-items-baseline gap-2">
+                                <span class="fs-2hx fw-bold text-gray-900 lh-1" id="calculatedCount">{{ $calculatedCount }}</span>
+                                <span class="text-gray-500 fs-7">karyawan</span>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card summary-card border border-danger">
-                        <div class="card-body text-center">
-                            <i class="ki-duotone ki-cross-circle fs-3tx text-danger mb-3">
-                                <span class="path1"></span>
-                                <span class="path2"></span>
-                            </i>
-                            <div class="fs-2x fw-bold text-danger" id="failedCount">0</div>
-                            <div class="text-gray-600 mt-2">Gagal Dihitung</div>
+                    <div class="annual-kpi-card p-5 d-flex align-items-center gap-4" style="cursor:default;">
+                        <div class="annual-kpi-icon bg-light-danger">
+                            <i class="fas fa-exclamation-circle text-danger fs-2"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="text-gray-500 fw-semibold fs-7 mb-1">Gagal Dihitung</div>
+                            <div class="d-flex align-items-baseline gap-2">
+                                <span class="fs-2hx fw-bold text-gray-900 lh-1" id="failedCount">0</span>
+                                <span class="text-gray-500 fs-7">karyawan</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -147,35 +238,40 @@
             <!--end::Summary Cards-->
 
             <!--begin::Card-->
-            <div class="card">
+            <div class="card border-0 shadow-sm" style="border-radius: 12px;">
                 <!--begin::Card header-->
-                <div class="card-header border-0 pt-6">
-                    <div class="card-title">
-                        <h3>Data Pending Perhitungan</h3>
-                    </div>
-                    <div class="card-toolbar">
-                        <div class="d-flex gap-2">
-                            <!--begin::Filter Status-->
-                            <select id="filter-status" class="form-select form-select-solid w-200px">
-                                <option value="">Semua Status</option>
-                                <option value="pending">Pending (Belum Dihitung)</option>
-                                <option value="calculated">Sudah Dihitung</option>
-                            </select>
-                            <!--end::Filter Status-->
-
-                            <!--begin::Filter Tahun-->
-                            <select id="filter-year" class="form-select form-select-solid w-150px">
-                                <option value="">Semua Tahun</option>
-                                @for($y = date('Y'); $y >= date('Y') - 5; $y--)
-                                    <option value="{{ $y }}" {{ $y == date('Y') ? 'selected' : '' }}>{{ $y }}</option>
-                                @endfor
-                            </select>
-                            <!--end::Filter Tahun-->
-                            
-                            <button type="button" class="btn btn-primary" id="btnCalculateAll" onclick="calculateAll()">
-                                <i class="fas fa-calculator"></i> Hitung Semua
-                            </button>
+                <div class="card-header border-0 pt-6 pb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <div class="d-flex align-items-center flex-wrap gap-3">
+                        <h3 class="card-title fw-bold text-gray-900 fs-4 m-0 me-2">Daftar Perhitungan PPh 21 Tahunan</h3>
+                        <!--begin::Quick Status Pills-->
+                        <div class="status-pill-group" role="tablist">
+                            <button type="button" class="status-pill-btn active" data-status="" onclick="setStatusFilter('')">Semua</button>
+                            <button type="button" class="status-pill-btn" data-status="pending" onclick="setStatusFilter('pending')">Pending</button>
+                            <button type="button" class="status-pill-btn" data-status="calculated" onclick="setStatusFilter('calculated')">Sudah Dihitung</button>
                         </div>
+                        <input type="hidden" id="filter-status" value="">
+                        <!--end::Quick Status Pills-->
+                    </div>
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <!--begin::Quick Search-->
+                        <div class="position-relative">
+                            <i class="fas fa-search text-gray-400 position-absolute top-50 translate-middle-y ms-3 fs-7"></i>
+                            <input type="text" id="search-annual" class="form-control form-control-sm form-control-solid ps-9 w-200px" placeholder="Cari karyawan / PT..." />
+                        </div>
+                        <!--end::Quick Search-->
+
+                        <!--begin::Filter Tahun-->
+                        <select id="filter-year" class="form-select form-select-sm form-select-solid w-125px">
+                            <option value="">Semua Tahun</option>
+                            @for($y = date('Y'); $y >= date('Y') - 5; $y--)
+                                <option value="{{ $y }}" {{ $y == date('Y') ? 'selected' : '' }}>{{ $y }}</option>
+                            @endfor
+                        </select>
+                        <!--end::Filter Tahun-->
+
+                        <button type="button" class="btn btn-sm btn-primary fw-semibold px-4" id="btnCalculateAll" onclick="calculateAll()">
+                            <i class="fas fa-calculator me-1"></i> Hitung Semua
+                        </button>
                     </div>
                 </div>
                 <!--end::Card header-->
@@ -183,11 +279,11 @@
                 <!--begin::Card body-->
                 <div class="card-body pt-0">
                     <div class="table-responsive">
-                        <table class="table align-middle table-row-dashed fs-6 gy-5" id="annualTable">
-                            <thead id="table-header">
+                        <table class="table table-bordered table-hover align-middle gs-0 gy-3 mb-0" id="annualTable">
+                            <thead id="table-header" class="table-light">
                                 <!-- Header akan di-generate dynamic -->
                             </thead>
-                            <tbody class="text-gray-600 fw-semibold"></tbody>
+                            <tbody class="text-gray-700 fw-semibold"></tbody>
                         </table>
                     </div>
                 </div>
@@ -375,7 +471,7 @@ function generateTableHeader(brackets) {
             <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(medical_reimbursement)">Natura</th>
             <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(bpjs_tk_jkk_0_24_percent + bpjs_tk_jkm_0_3_percent + bpjs_kes_4_percent)">BPJS Asuransi</th>
             <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="SUM(yearly_bonus + thr + other + glh + lm + lainnya)">THR & Bonus</th>
-            <th rowspan="3" class="min-w-125px" style="cursor:help; text-decoration:underline dotted;" title="Salary + Overtime + Tunjangan + Natura + Tunj PPh21 (Masa+Akhir) + Tunj Asuransi + BPJS Asuransi + THR &amp; Bonus + SUM(ca_kehadiran untuk periode &gt;= 2026-11)">Total Bruto</th>
+            <th rowspan="3" class="min-w-125px bruto-section th-formula" title="Salary + Overtime + Tunjangan + Natura + Tunj PPh21 (Masa+Akhir) + Tunj Asuransi + BPJS Asuransi + THR &amp; Bonus + SUM(ca_kehadiran untuk periode &gt;= 2026-11)">Total Bruto</th>
             <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="COUNT(id) — jumlah bulan payroll dalam tahun berjalan">Masa Jabatan</th>
             <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="GROSS: SUM(bpjs_tenaga_kerja) | NETT: SUM(bpjs_tenaga_kerja - bpjs_tk_jht_2_percent - bpjs_tk_jp_1_percent) — pengurang PKP">Premi Asuransi</th>
             <th rowspan="3" class="min-w-100px" style="cursor:help; text-decoration:underline dotted;" title="ROUND(LEAST(Total Bruto / Masa Jabatan, 10.000.000) * 5% * Masa Jabatan) — maks Rp 500.000/bulan">Biaya Jabatan</th>
@@ -386,7 +482,7 @@ function generateTableHeader(brackets) {
             <th colspan="${brackets.length}" class="section-label tax-section">Pajak per Bracket</th>
             <th rowspan="3" class="min-w-125px total-column" style="cursor:help; text-decoration:underline dotted;" title="Total Pajak per Bracket (tarif progresif Pasal 17 dari PKP)">PPh 21 Tahunan</th>
             <th rowspan="3" class="min-w-125px" style="cursor:help; text-decoration:underline dotted;" title="Total PPh 21 yang sudah dipotong/dibayar pada bulan Jan-Nov (is_last_period = 0)">PPh 21 Masa</th>
-            <th rowspan="3" class="min-w-125px bg-light" style="cursor:help; text-decoration:underline dotted;" title="MAX(0, PPh 21 Tahunan - PPh 21 Masa) — disimpan ke periode akhir (is_last_period = 1)">PPh 21 Akhir</th>
+            <th rowspan="3" class="min-w-125px akhir-column th-formula" title="MAX(0, PPh 21 Tahunan - PPh 21 Masa) — disimpan ke periode akhir (is_last_period = 1)">PPh 21 Akhir</th>
             <th rowspan="3" class="min-w-100px">Status</th>
             <th rowspan="3" class="min-w-100px">Aksi</th>
         </tr>
@@ -694,11 +790,16 @@ $(document).ready(function() {
         });
     });
     
-    // Filter status change
-    $('#filter-status').on('change', function() {
-        if (table) {
-            table.ajax.reload();
-        }
+    // Quick search input
+    let searchTimer;
+    $('#search-annual').on('keyup', function() {
+        clearTimeout(searchTimer);
+        const val = this.value;
+        searchTimer = setTimeout(function() {
+            if (table) {
+                table.search(val).draw();
+            }
+        }, 300);
     });
 
     // View detail handler
@@ -759,7 +860,19 @@ function initializeDataTable() {
 }
 
 function setStatusFilter(status) {
-    $('#filter-status').val(status).trigger('change');
+    $('#filter-status').val(status);
+
+    // Sync active state pada pill tabs
+    $('.status-pill-btn').removeClass('active');
+    $('.status-pill-btn[data-status="' + status + '"]').addClass('active');
+
+    // Sync highlight pada KPI cards
+    $('#cardFilterPending').toggleClass('is-active', status === 'pending');
+    $('#cardFilterCalculated').toggleClass('is-active', status === 'calculated');
+
+    if (table) {
+        table.ajax.reload();
+    }
 }
 
 function calculateAll() {
