@@ -761,12 +761,11 @@
                             <tr><td class="fw-semibold text-gray-800">Natura</td><td><code>SUM(medical_reimbursement)</code></td></tr>
                             <tr><td class="fw-semibold text-gray-800">BPJS Asuransi</td><td><code>SUM(bpjs_tk_jkk_0_24_percent + bpjs_tk_jkm_0_3_percent + bpjs_kes_4_percent)</code></td></tr>
                             <tr><td class="fw-semibold text-gray-800">THR &amp; Bonus</td><td><code>SUM(yearly_bonus + thr + other + glh + lm + lainnya)</code></td></tr>
+                            <tr><td class="fw-semibold text-gray-800">CA Kehadiran (&ge; Nov)</td><td><code>SUM(ca_kehadiran)</code> khusus periode <code>&gt;= 2026-11</code> <span class="text-muted">(periode sebelum Nov tidak dihitung; nilai negatif mengurangi bruto)</span></td></tr>
                             <tr class="is-total">
                                 <td>Total Bruto</td>
                                 <td>
-                                    <code>Salary + Overtime + Tunjangan + Natura + Tunj. PPh21 (Masa + Akhir) + Tunj. Asuransi + BPJS Asuransi + THR &amp; Bonus</code>
-                                    <br><span style="color: var(--pl-red);">+ <code>SUM(ca_kehadiran)</code> khusus periode <code>&gt;= 2026-11</code></span>
-                                    <span class="fw-normal text-muted">(nilai negatif sehingga mengurangi bruto)</span>
+                                    <code>Salary + Overtime + Tunjangan + Natura + Tunj. PPh21 (Masa + Akhir) + Tunj. Asuransi + BPJS Asuransi + THR &amp; Bonus + CA Kehadiran (&ge; Nov)</code>
                                 </td>
                             </tr>
                         </tbody>
@@ -843,7 +842,7 @@ function generateTableHeader(brackets) {
         <tr class="pl-group-row">
             <th rowspan="2" class="pl-sticky-col text-start" style="min-width:190px;">Karyawan</th>
             <th colspan="3">Identitas</th>
-            <th colspan="10" class="pl-grp-bruto">Komponen Penghasilan Bruto</th>
+            <th colspan="11" class="pl-grp-bruto">Komponen Penghasilan Bruto</th>
             <th colspan="6" class="pl-grp-pkp">Pengurang &amp; PKP</th>
             <th colspan="${brackets.length}" class="pl-grp-pkp">PKP per Bracket</th>
             <th colspan="${brackets.length}" class="pl-grp-tax">Pajak per Bracket</th>
@@ -863,7 +862,8 @@ function generateTableHeader(brackets) {
             <th class="text-end th-formula" title="SUM(medical_reimbursement)">Natura</th>
             <th class="text-end th-formula" title="SUM(bpjs_tk_jkk_0_24_percent + bpjs_tk_jkm_0_3_percent + bpjs_kes_4_percent)">BPJS Asuransi</th>
             <th class="text-end th-formula" title="SUM(yearly_bonus + thr + other + glh + lm + lainnya)">THR &amp; Bonus</th>
-            <th class="text-end pl-grp-bruto th-formula" title="Salary + Overtime + Tunjangan + Natura + Tunj PPh21 (Masa+Akhir) + Tunj Asuransi + BPJS Asuransi + THR &amp; Bonus + SUM(ca_kehadiran untuk periode &gt;= 2026-11)">Total Bruto</th>
+            <th class="text-end th-formula" title="SUM(ca_kehadiran) khusus periode &gt;= 2026-11 (periode sebelum Nov tidak dihitung; nilai negatif mengurangi Total Bruto)">CA Kehadiran</th>
+            <th class="text-end pl-grp-bruto th-formula" title="Salary + Overtime + Tunjangan + Natura + Tunj PPh21 (Masa+Akhir) + Tunj Asuransi + BPJS Asuransi + THR &amp; Bonus + CA Kehadiran (&gt;= 2026-11)">Total Bruto</th>
             <th class="text-center th-formula" title="COUNT(id) — jumlah bulan payroll dalam tahun berjalan">Masa Kerja</th>
             <th class="text-end th-formula" title="Gross: SUM(bpjs_tenaga_kerja) | Nett: SUM(bpjs_tenaga_kerja - bpjs_tk_jht_2_percent - bpjs_tk_jp_1_percent) — pengurang PKP">Premi Asuransi</th>
             <th class="text-end th-formula" title="ROUND(LEAST(Total Bruto / Masa Kerja, 10.000.000) * 5% * Masa Kerja) — maks Rp 500.000/bulan">Biaya Jabatan</th>
@@ -992,6 +992,19 @@ function generateColumns(brackets) {
             data: 'thr_bonus',
             className: 'text-end',
             render: formatRupiahCell
+        },
+        // 13b. CA Kehadiran (>= 2026-11)
+        { 
+            data: 'ca_kehadiran',
+            className: 'text-end',
+            render: function(data) {
+                const val = Number(data || 0);
+                if (val === 0) return '<span class="pl-zero">Rp 0</span>';
+                if (val < 0) {
+                    return `<span style="color:var(--pl-red); font-weight:600;">${formatRupiah(val)}</span>`;
+                }
+                return formatRupiah(val);
+            }
         },
         // 14. Total Bruto
         { 
@@ -1487,6 +1500,10 @@ function showDetail(karyawanId, companyId, salaryType, periode) {
                             <tr><td>Natura (Medical)</td><td>${formatRupiahCell(data.natura)}</td></tr>
                             <tr><td>BPJS Asuransi</td><td>${formatRupiahCell(data.bpjs_asuransi)}</td></tr>
                             <tr><td>THR &amp; Bonus</td><td>${formatRupiahCell(data.thr_bonus)}</td></tr>
+                            <tr>
+                                <td>CA Kehadiran (&ge; Nov)</td>
+                                <td style="${Number(data.ca_kehadiran || 0) < 0 ? 'color:var(--pl-red); font-weight:600;' : ''}">${formatRupiahCell(data.ca_kehadiran)}</td>
+                            </tr>
                             <tr class="is-total"><td>Total Bruto</td><td>${formatRupiah(data.total_bruto)}</td></tr>
                         </table>
                     </div>

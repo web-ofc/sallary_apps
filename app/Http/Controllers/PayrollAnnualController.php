@@ -459,6 +459,7 @@ class PayrollAnnualController extends Controller
                 'natura' => $data->natura,
                 'tunjangan' => $data->tunjangan,
                 'thr_bonus' => $data->thr_bonus,
+                'ca_kehadiran' => $data->ca_kehadiran ?? 0,
                 'tunj_pph_21' => $data->tunj_pph_21,
                 'tunj_pph21_akhir' => $data->tunj_pph21_akhir,
                 'tunjangan_asuransi' => $data->tunjangan_asuransi,
