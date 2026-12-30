@@ -256,18 +256,39 @@
                         <!--begin::Quick Search-->
                         <div class="position-relative">
                             <i class="fas fa-search text-gray-400 position-absolute top-50 translate-middle-y ms-3 fs-7"></i>
-                            <input type="text" id="search-annual" class="form-control form-control-sm form-control-solid ps-9 w-200px" placeholder="Cari karyawan / PT..." />
+                            <input type="text" id="search-annual" class="form-control form-control-sm form-control-solid ps-9 w-175px" placeholder="Cari karyawan / PT..." />
                         </div>
                         <!--end::Quick Search-->
 
+                        <!--begin::Filter Perusahaan-->
+                        <select id="filter-company" class="form-select form-select-sm form-select-solid w-175px">
+                            <option value="">Semua Perusahaan</option>
+                            @foreach($companies as $company)
+                                <option value="{{ $company->absen_company_id }}">{{ $company->company_name }}</option>
+                            @endforeach
+                        </select>
+                        <!--end::Filter Perusahaan-->
+
+                        <!--begin::Filter Tipe Gaji-->
+                        <select id="filter-salary-type" class="form-select form-select-sm form-select-solid w-125px">
+                            <option value="">Semua Tipe</option>
+                            <option value="gross">GROSS</option>
+                            <option value="nett">NETT</option>
+                        </select>
+                        <!--end::Filter Tipe Gaji-->
+
                         <!--begin::Filter Tahun-->
-                        <select id="filter-year" class="form-select form-select-sm form-select-solid w-125px">
+                        <select id="filter-year" class="form-select form-select-sm form-select-solid w-110px">
                             <option value="">Semua Tahun</option>
                             @for($y = date('Y'); $y >= date('Y') - 5; $y--)
                                 <option value="{{ $y }}" {{ $y == date('Y') ? 'selected' : '' }}>{{ $y }}</option>
                             @endfor
                         </select>
                         <!--end::Filter Tahun-->
+
+                        <button type="button" class="btn btn-sm btn-light-secondary btn-icon" id="btnResetAnnualFilter" onclick="resetAnnualFilters()" title="Reset semua filter">
+                            <i class="fas fa-undo fs-7"></i>
+                        </button>
 
                         <button type="button" class="btn btn-sm btn-primary fw-semibold px-4" id="btnCalculateAll" onclick="calculateAll()">
                             <i class="fas fa-calculator me-1"></i> Hitung Semua
@@ -790,6 +811,13 @@ $(document).ready(function() {
         });
     });
     
+    // Filter perusahaan & tipe gaji
+    $('#filter-company, #filter-salary-type').on('change', function() {
+        if (table) {
+            table.ajax.reload();
+        }
+    });
+
     // Quick search input
     let searchTimer;
     $('#search-annual').on('keyup', function() {
@@ -828,6 +856,8 @@ function initializeDataTable() {
             },
             data: function(d) {
                 d.year = $('#filter-year').val();
+                d.company_id = $('#filter-company').val();
+                d.salary_type = $('#filter-salary-type').val();
                 d.status_filter = $('#filter-status').val();
             },
             dataSrc: function(json) {
@@ -872,6 +902,20 @@ function setStatusFilter(status) {
 
     if (table) {
         table.ajax.reload();
+    }
+}
+
+function resetAnnualFilters() {
+    $('#search-annual').val('');
+    $('#filter-company').val('');
+    $('#filter-salary-type').val('');
+    $('#filter-status').val('');
+    $('.status-pill-btn').removeClass('active');
+    $('.status-pill-btn[data-status=""]').addClass('active');
+    $('#cardFilterPending, #cardFilterCalculated').removeClass('is-active');
+
+    if (table) {
+        table.search('').ajax.reload();
     }
 }
 

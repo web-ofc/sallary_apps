@@ -42,8 +42,14 @@ class PayrollAnnualController extends Controller
         // ✅ TAMBAHKAN: Ambil bracket info untuk tahun sekarang
         $currentYear = date('Y');
         $bracketHeaders = $this->pph21Service->formatBracketHeaderInfo("{$currentYear}-12-31");
+
+        // Daftar perusahaan untuk filter
+        $companies = DB::table('companies')
+            ->select('absen_company_id', 'company_name')
+            ->orderBy('company_name')
+            ->get();
         
-        return view('dashboard.dashboard-admin.payrolls.calculate-annual', compact('pendingCount', 'calculatedCount', 'bracketHeaders'));
+        return view('dashboard.dashboard-admin.payrolls.calculate-annual', compact('pendingCount', 'calculatedCount', 'bracketHeaders', 'companies'));
     }
     
     /**
@@ -96,10 +102,26 @@ class PayrollAnnualController extends Controller
                 $query->where('pkm.periode', $request->year);
             }
 
-            // Summary counts (mengikuti filter tahun)
+            // ✅ FILTER BY COMPANY (jika ada)
+            if ($request->filled('company_id')) {
+                $query->where('pkm.company_id', $request->company_id);
+            }
+
+            // ✅ FILTER BY SALARY TYPE (jika ada)
+            if ($request->filled('salary_type')) {
+                $query->where('pkm.salary_type', $request->salary_type);
+            }
+
+            // Summary counts (mengikuti filter tahun, perusahaan, dan tipe gaji)
             $summaryBase = Payroll::where('is_last_period', 1)->where('is_released', 0);
             if ($request->filled('year')) {
                 $summaryBase->whereRaw('YEAR(STR_TO_DATE(CONCAT(periode, "-01"), "%Y-%m-%d")) = ?', [$request->year]);
+            }
+            if ($request->filled('company_id')) {
+                $summaryBase->where('company_id', $request->company_id);
+            }
+            if ($request->filled('salary_type')) {
+                $summaryBase->where('salary_type', $request->salary_type);
             }
             $summaryPending = (clone $summaryBase)->whereNull('pph_21')->count();
             $summaryCalculated = (clone $summaryBase)->whereNotNull('pph_21')->count();
