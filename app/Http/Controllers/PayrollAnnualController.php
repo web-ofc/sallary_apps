@@ -138,6 +138,15 @@ class PayrollAnnualController extends Controller
                     );
                     return $calculation['pph21_tahunan'] ?? 0;
                 })
+                ->addColumn('pph21_selisih', function($row) {
+                    $calculation = $this->annualService->calculatePph21FromPkp(
+                        $row->pkp,
+                        $row->karyawan_id,
+                        $row->periode
+                    );
+                    $pph21Tahunan = $calculation['pph21_tahunan'] ?? 0;
+                    return round($pph21Tahunan - ($row->pph21_masa ?? 0));
+                })
                 ->addColumn('pph21_akhir', function($row) {
                     $calculation = $this->annualService->calculatePph21FromPkp(
                         $row->pkp,
@@ -432,7 +441,8 @@ class PayrollAnnualController extends Controller
             );
 
             $pph21Tahunan = $calculation['pph21_tahunan'] ?? 0;
-            $pph21Akhir = max(0, $pph21Tahunan - ($data->pph21_masa ?? 0));
+            $pph21Selisih = round($pph21Tahunan - ($data->pph21_masa ?? 0));
+            $pph21Akhir = max(0, $pph21Selisih);
             
             return response()->json([
                 'karyawan_nama' => $data->karyawan_nama,
@@ -463,6 +473,7 @@ class PayrollAnnualController extends Controller
                 'pkp' => $data->pkp,
                 'pph21_masa' => $data->pph21_masa ?? 0,
                 'pph21_tahunan' => $pph21Tahunan,
+                'pph21_selisih' => $pph21Selisih,
                 'pph21_akhir' => $pph21Akhir,
                 'bracket_details' => $calculation['bracket_details'],
                 'period_date' => $calculation['period_date']

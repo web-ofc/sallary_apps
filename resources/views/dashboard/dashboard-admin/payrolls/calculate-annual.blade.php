@@ -450,9 +450,13 @@
                             <tr><td class="fw-bold">PKP &amp; Pajak per Bracket</td><td>Pemecahan <strong>PKP</strong> ke lapisan tarif Pasal 17 (<code>pph21_tax_brackets</code>: 5%, 15%, 25%, 30%, 35%)</td></tr>
                             <tr><td class="fw-bold">PPh 21 Tahunan</td><td>Total penjumlahan <strong>Pajak per Bracket</strong></td></tr>
                             <tr><td class="fw-bold">PPh 21 Masa</td><td>Total PPh 21 yang sudah dipotong/dibayar pada bulan Jan&ndash;Nov (<code>is_last_period = 0</code>)</td></tr>
+                            <tr>
+                                <td class="fw-bold">Selisih PPh 21 (Asli)</td>
+                                <td><code>PPh 21 Tahunan - PPh 21 Masa</code> &nbsp;<span class="text-muted">(nilai asli tanpa di-0-kan; angka minus = Lebih Bayar)</span></td>
+                            </tr>
                             <tr class="table-success">
                                 <td class="fw-bold">PPh 21 Akhir</td>
-                                <td><code>MAX(0, PPh 21 Tahunan - PPh 21 Masa)</code> &nbsp;<span class="text-muted">(disimpan ke periode akhir <code>is_last_period = 1</code>; khusus <code>nett</code> diiterasi gross-up sampai stabil)</span></td>
+                                <td><code>MAX(0, PPh 21 Tahunan - PPh 21 Masa)</code> &nbsp;<span class="text-muted">(di-0-kan jika lebih bayar, disimpan ke periode akhir <code>is_last_period = 1</code>)</span></td>
                             </tr>
                         </tbody>
                     </table>
@@ -503,6 +507,7 @@ function generateTableHeader(brackets) {
             <th colspan="${brackets.length}" class="section-label tax-section">Pajak per Bracket</th>
             <th rowspan="3" class="min-w-125px total-column" style="cursor:help; text-decoration:underline dotted;" title="Total Pajak per Bracket (tarif progresif Pasal 17 dari PKP)">PPh 21 Tahunan</th>
             <th rowspan="3" class="min-w-125px" style="cursor:help; text-decoration:underline dotted;" title="Total PPh 21 yang sudah dipotong/dibayar pada bulan Jan-Nov (is_last_period = 0)">PPh 21 Masa</th>
+            <th rowspan="3" class="min-w-125px th-formula" title="PPh 21 Tahunan - PPh 21 Masa (nilai asli tanpa di-0-kan; minus = Lebih Bayar)">Selisih PPh 21</th>
             <th rowspan="3" class="min-w-125px akhir-column th-formula" title="MAX(0, PPh 21 Tahunan - PPh 21 Masa) — disimpan ke periode akhir (is_last_period = 1)">PPh 21 Akhir</th>
             <th rowspan="3" class="min-w-100px">Status</th>
             <th rowspan="3" class="min-w-100px">Aksi</th>
@@ -731,6 +736,19 @@ function generateColumns(brackets) {
         render: formatRupiah
     });
     
+    // 33b. Selisih PPh21 (Asli, tampilkan minus jika lebih bayar)
+    columns.push({
+        data: 'pph21_selisih',
+        className: 'text-end fw-semibold',
+        render: function(data) {
+            const val = Number(data || 0);
+            if (val < 0) {
+                return `<span class="text-danger">${formatRupiah(val)}</span>`;
+            }
+            return formatRupiah(val);
+        }
+    });
+
     // 34. PPh21 Akhir
     columns.push({
         data: 'pph21_akhir',
@@ -1159,6 +1177,10 @@ function showDetail(karyawanId, companyId, salaryType, periode) {
                         <tr>
                             <td class="fw-bold">PPh21 Masa</td>
                             <td class="">${formatRupiah(data.pph21_masa)}</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Selisih PPh21 (Lebih/Kurang Bayar)</td>
+                            <td class="${Number(data.pph21_selisih || 0) < 0 ? 'text-danger fw-bold' : 'fw-semibold'}">${formatRupiah(data.pph21_selisih)}</td>
                         </tr>
                         <tr class="table-primary">
                             <td class="fw-bold">PPh21 Akhir</td>
